@@ -1,0 +1,57 @@
+services:
+  restaurant-mysql:
+    image: mysql:8.0
+    container_name: real-matjip-restaurant-mysql
+    environment:
+      MYSQL_DATABASE: real_matjip_restaurant
+      MYSQL_USER: real_matjip
+      MYSQL_PASSWORD: change-me
+      MYSQL_ROOT_PASSWORD: change-root
+    ports:
+      - "3306:3306"
+    volumes:
+      - restaurant-mysql-data:/var/lib/mysql
+
+  backoffice-postgres:
+    image: postgres:16
+    container_name: real-matjip-backoffice-postgres
+    environment:
+      POSTGRES_DB: real_matjip_backoffice
+      POSTGRES_USER: real_matjip
+      POSTGRES_PASSWORD: change-me
+    ports:
+      - "5432:5432"
+    volumes:
+      - backoffice-postgres-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: real-matjip-redis
+    ports:
+      - "6379:6379"
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.1
+    container_name: real-matjip-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: real-matjip-kafka
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    ports:
+      - "9092:9092"
+
+volumes:
+  restaurant-mysql-data:
+  backoffice-postgres-data:

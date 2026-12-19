@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Gradle
+.gradle/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+*.tmp
+logs/
+
+# Compiled files
+*.class
+
+# Python
+__pycache__/
+.venv/
+venv/
+*.pyc
