@@ -7,4 +7,3 @@ public record Passport(
         UserRole role
 ) {
 }
-

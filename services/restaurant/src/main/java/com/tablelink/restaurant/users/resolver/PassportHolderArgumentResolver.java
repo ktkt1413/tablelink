@@ -62,4 +62,3 @@ public class PassportHolderArgumentResolver implements HandlerMethodArgumentReso
         return passport;
     }
 }
-
