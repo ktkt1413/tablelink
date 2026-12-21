@@ -1,6 +1,7 @@
 package com.tablelink.restaurant.restaurants.service;
 
 
+import com.tablelink.restaurant.common.redis.RedisKey;
 import com.tablelink.restaurant.common.exception.BusinessException;
 import com.tablelink.restaurant.common.exception.ErrorCode;
 import com.tablelink.restaurant.common.responses.PageResponse;
@@ -167,7 +168,7 @@ public class RestaurantService {
             for (SeatSlots seatSlot : operatingDay.getSeatSlots()) {
                 if (seatSlot.getId() != null) {
                     snapshots.add(new SeatSlotRedisSnapshot(
-                            "seatSlots:" + seatSlot.getId(),
+                            RedisKey.seatAvailable(seatSlot.getId()),
                             seatSlot.getAvailableSeats()
                     ));
                 }

@@ -1,5 +1,6 @@
 package com.tablelink.restaurant.common.config;
 
+import com.tablelink.restaurant.common.redis.RedisKey;
 import com.tablelink.restaurant.seatSlots.entity.SeatSlots;
 import com.tablelink.restaurant.seatSlots.repository.SeatSlotsRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +22,7 @@ public class RedisInitializer {
     public void initRedis() {
         List<SeatSlots> slots = repository.findAll();
         for (SeatSlots slot : slots) {
-            String key = "seatSlots:" + slot.getId();
+            String key = RedisKey.seatAvailable(slot.getId());
             redissonClient.getBucket(key).set(slot.getAvailableSeats());
         }
     }
