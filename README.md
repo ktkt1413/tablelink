@@ -1,4 +1,4 @@
-# Table Link
+# TableLink
 
 예약, 대기열, 결제, 테스트, 배포, 트래픽 테스트, AI/RAG 연동까지 확장하는 음식점 예약 플랫폼 백엔드 프로젝트
 
@@ -6,6 +6,7 @@
 
 - `restaurant`: 음식점, 운영일, 좌석 슬롯, 예약 가능 좌석 차감 도메인
 - `backoffice`: 사업자 신청서, 관리자 승인, AI 리뷰, 권한 검증 도메인
+- `discovery-server`: Spring Cloud Netflix Eureka 기반 마이크로서비스 등록 및 탐색
 
 ## 목표
 

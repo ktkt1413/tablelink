@@ -1,8 +1,8 @@
 spring:
   config:
-    import: "optional:file:.env"
+    import: "optional:file:.env[.properties]"
   application:
-    name: real-matjip-restaurant
+    name: tablelink-restaurant
   datasource:
     url: ${RESTAURANT_DB_URL:${DB_URL:}}
     username: ${RESTAURANT_DB_USERNAME:${DB_USERNAME:}}
@@ -18,10 +18,8 @@ spring:
       ddl-auto: update
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.MySQL8Dialect
         format_sql: true
     show-sql: true
-
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
     producer:
@@ -32,13 +30,8 @@ spring:
     date-format: "yyyy-MM-dd'T'HH:mm:ss"
     serialization:
       write-dates-as-timestamps: false
-  cloud:
-    openfeign:
-      autoconfiguration:
-        jackson:
-          enabled:
 server:
-  port: ${RESTAURANT_SERVER_PORT:${SERVER_PORT:8081}}
+  port: ${RESTAURANT_SERVER_PORT:8081}
 
 management:
   endpoints:
@@ -51,14 +44,15 @@ management:
 
 eureka:
   client:
+    register-with-eureka: true
+    fetch-registry: true
+    should-unregister-on-shutdown: true
     service-url:
       defaultZone: ${EUREKA_DEFAULT_ZONE}
   instance:
     prefer-ip-address: true
     # ip-address: ${EC2_IP} # 마이크로 서비스 ec2 IP
-    register-with-eureka: true
-    fetch-registry: true
-    deregister-on-shutdown: true
+
 aws:
   s3:
     bucket: ${AWS_S3_BUCKET}   # S3 버킷 이름

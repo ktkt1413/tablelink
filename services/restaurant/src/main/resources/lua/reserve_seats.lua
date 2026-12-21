@@ -1,5 +1,5 @@
--- KEYS[1] : seat slot key, ex) seatSlots:123
--- ARGV[1] : 예약하려는 좌석 수
+-- KEYS[1] : 예약 가능 좌석 수를 저장하는 Redis Key
+-- 예시: tablelink:seat:available:123
 
 local availableSeats = tonumber(redis.call('GET', KEYS[1]))
 local requestedSeats = tonumber(ARGV[1])

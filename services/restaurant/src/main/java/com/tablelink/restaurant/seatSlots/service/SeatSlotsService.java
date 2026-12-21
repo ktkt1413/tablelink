@@ -1,6 +1,7 @@
 package com.tablelink.restaurant.seatSlots.service;
 
 
+import com.tablelink.restaurant.common.redis.RedisKey;
 import com.tablelink.restaurant.common.exception.BusinessException;
 import com.tablelink.restaurant.common.exception.ErrorCode;
 import com.tablelink.restaurant.seatSlots.dtos.SeatSlotDto;
@@ -48,11 +49,11 @@ public class SeatSlotsService {
                         slotId, operatingDayId, restaurantId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.SEATS_NOT_FOUND));
 
-        String redisKey = "seatSlots:" + slot.getId();
+        String redisKey = RedisKey.seatAvailable(slot.getId());
         String luaScript = loadLuaScript();
 
-        // Redisson 분산락(lock key: seatLock:{slotId})
-        String lockKey = "seatLock:" + slot.getId();
+        // Redisson 분산 락 (Key: tablelink:seat:lock:{slotId})
+        String lockKey = RedisKey.seatLock(slot.getId());
         RLock lock = redissonClient.getLock(lockKey); //RLock: redisson에서 제공하는 분산락 객체
         boolean lockAcquired = false;
         boolean unlockRegistered = false;
@@ -69,7 +70,7 @@ public class SeatSlotsService {
                         RScript.Mode.READ_WRITE, // 스크립트 실행모드 읽기와 쓰기 모두 허용
                         luaScript,
                         RScript.ReturnType.INTEGER, // lua 스크립트 반환 타입
-                        List.of(redisKey),  // KEYS[1] = "seatSlots:{slotId}"
+                        List.of(redisKey),  // KEYS[1] = "tablelink:seat:available:{slotId}"
                         count               // ARGV[1] = count (예약 좌석 수)
                 );
 
