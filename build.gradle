@@ -1,0 +1,48 @@
+plugins {
+    alias(libs.plugins.spring.boot) apply false
+    alias(libs.plugins.spring.dependency.management) apply false
+}
+
+def cloudVersion = libs.versions.springCloud.get()
+
+configure(project(':services').subprojects) { service ->
+
+    group = 'com.tablelink'
+    version = '0.0.1-SNAPSHOT'
+
+    // Java 버전 및 테스트 설정 통합
+    pluginManager.withPlugin('java') {
+        java {
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(17)
+            }
+        }
+
+        tasks.withType(Test).configureEach {
+            useJUnitPlatform()
+        }
+    }
+
+    // Spring Cloud BOM 공통 적용
+    pluginManager.withPlugin('io.spring.dependency-management') {
+        dependencyManagement {
+            imports {
+                mavenBom "org.springframework.cloud:spring-cloud-dependencies:${cloudVersion}"
+            }
+        }
+    }
+
+    // 서비스 간 직접적인 프로젝트 의존성 금지
+    configurations.all { config ->
+        config.dependencies.withType(ProjectDependency).all { dependency ->
+
+            if (dependency.path.startsWith(':services:')
+                    && dependency.path != service.path) {
+
+                throw new GradleException(
+                        "서비스 간 직접 의존 금지: ${service.path} -> ${dependency.path}"
+                )
+            }
+        }
+    }
+}
