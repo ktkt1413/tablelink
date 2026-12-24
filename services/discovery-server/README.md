@@ -18,12 +18,19 @@ Spring Cloud Netflix Eureka 기반의 서비스 디스커버리 서버입니다.
 
 - 8761
 
-## 실행 방법
+## 빌드 및 실행
 
-서비스 디렉터리에서 다음 명령어를 실행합니다.
+프로젝트 루트에서 실행합니다.
 
-    ./gradlew bootRun
+```bash
+./gradlew :services:discovery-server:build
+./gradlew :services:discovery-server:bootRun
+```
 
 ## Eureka Dashboard
 
 http://localhost:8761
+
+## Health Check
+
+http://localhost:8761/actuator/health

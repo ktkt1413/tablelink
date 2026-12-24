@@ -1,18 +1,10 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.5.5'
-    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.springframework.boot'
+    id 'io.spring.dependency-management'
 }
 
-group = 'com.tablelink'
-version = '0.0.1-SNAPSHOT'
 description = 'tablelink-restaurant'
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
-}
 
 configurations {
     compileOnly {
@@ -20,65 +12,59 @@ configurations {
     }
 }
 
-repositories {
-    mavenCentral()
-}
-
-ext {
-    set('springCloudVersion', "2025.0.0")
-}
-
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    runtimeOnly 'com.mysql:mysql-connector-j'
+    // Spring Boot
+    implementation libs.spring.web
+    implementation libs.spring.jpa
+    implementation libs.spring.thymeleaf
+    implementation libs.spring.actuator
 
-    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13'
+    // Database
+    runtimeOnly libs.mysql
 
-    compileOnly 'org.projectlombok:lombok'
-    annotationProcessor 'org.projectlombok:lombok'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // OpenAPI
+    implementation libs.springdoc
 
-    //querydsl
-    implementation "io.github.openfeign.querydsl:querydsl-jpa:5.6.1:jakarta"
-    annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:5.6.1:jakarta"
-    annotationProcessor "jakarta.annotation:jakarta.annotation-api"
-    annotationProcessor "jakarta.persistence:jakarta.persistence-api"
+    // Lombok
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
 
-    //카프카
-    implementation 'org.springframework.kafka:spring-kafka'
-    testImplementation 'org.springframework.kafka:spring-kafka-test'
+    // QueryDSL
+    implementation(variantOf(libs.querydsl.jpa) {
+        classifier('jakarta')
+    })
 
-    // 유레카 디스커버리
-    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
+    annotationProcessor(variantOf(libs.querydsl.apt) {
+        classifier('jakarta')
+    })
 
-    // 페인클라이언트
-    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
-    implementation 'io.github.openfeign:feign-micrometer'
+    annotationProcessor libs.jakarta.annotation
+    annotationProcessor libs.jakarta.persistence
 
-    implementation 'me.paulschwarz:spring-dotenv:3.0.0'
+    // Kafka
+    implementation libs.kafka.core
 
-    // Redisson 연동
-    implementation 'org.redisson:redisson-spring-boot-starter:3.24.2'
+    // Eureka
+    implementation libs.eureka.client
 
-    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    // OpenFeign
+    implementation libs.openfeign
+    implementation libs.feign.micrometer
 
-    // AWS S3 (SDK v2)
-    implementation 'software.amazon.awssdk:s3:2.20.160'
-    implementation 'software.amazon.awssdk:auth:2.20.160'
-    implementation 'software.amazon.awssdk:core:2.20.160'
-}
+    // Environment
+    implementation libs.dotenv
 
-dependencyManagement {
-    imports {
-        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-    }
-}
+    // Redis
+    implementation libs.redisson
 
+    // Jackson
+    implementation libs.jackson.databind
 
-tasks.named('test') {
-    useJUnitPlatform()
+    // AWS S3
+    implementation libs.bundles.aws
+
+    // Test
+    testImplementation libs.spring.test
+    testImplementation libs.kafka.test
+    testRuntimeOnly libs.junit.launcher
 }

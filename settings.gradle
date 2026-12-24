@@ -7,9 +7,14 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+
     repositories {
         mavenCentral()
     }
 }
 
-rootProject.name = 'tablelink-discovery-server'
+rootProject.name = 'tablelink'
+
+include 'services:restaurant'
+include 'services:backoffice'
+include 'services:discovery-server'

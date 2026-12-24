@@ -1,0 +1,68 @@
+[versions]
+springBoot = "3.5.5"
+springDependencyManagement = "1.1.7"
+springCloud = "2025.0.0"
+
+springdoc = "2.8.13"
+querydsl = "5.6.1"
+springDotenv = "3.0.0"
+redisson = "3.24.2"
+awsSdk = "2.20.160"
+
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "springDependencyManagement" }
+
+
+[libraries]
+# Spring Boot
+spring-web = { module = "org.springframework.boot:spring-boot-starter-web" }
+spring-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+spring-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
+spring-security = { module = "org.springframework.boot:spring-boot-starter-security" }
+spring-thymeleaf = { module = "org.springframework.boot:spring-boot-starter-thymeleaf" }
+spring-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+
+# Spring Cloud
+eureka-server = { module = "org.springframework.cloud:spring-cloud-starter-netflix-eureka-server" }
+eureka-client = { module = "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client" }
+openfeign = { module = "org.springframework.cloud:spring-cloud-starter-openfeign" }
+feign-micrometer = { module = "io.github.openfeign:feign-micrometer" }
+
+# Database
+mysql = { module = "com.mysql:mysql-connector-j" }
+postgresql = { module = "org.postgresql:postgresql" }
+hsqldb = { module = "org.hsqldb:hsqldb" }
+
+# Redis
+redisson = { module = "org.redisson:redisson-spring-boot-starter", version.ref = "redisson" }
+
+# Kafka
+kafka-core = { module = "org.springframework.kafka:spring-kafka" }
+kafka-test = { module = "org.springframework.kafka:spring-kafka-test" }
+
+# QueryDSL
+querydsl-jpa = { module = "io.github.openfeign.querydsl:querydsl-jpa", version.ref = "querydsl" }
+querydsl-apt = { module = "io.github.openfeign.querydsl:querydsl-apt", version.ref = "querydsl" }
+jakarta-annotation = { module = "jakarta.annotation:jakarta.annotation-api" }
+jakarta-persistence = { module = "jakarta.persistence:jakarta.persistence-api" }
+
+# AWS
+aws-s3 = { module = "software.amazon.awssdk:s3", version.ref = "awsSdk" }
+aws-auth = { module = "software.amazon.awssdk:auth", version.ref = "awsSdk" }
+aws-core = { module = "software.amazon.awssdk:core", version.ref = "awsSdk" }
+
+# OpenAPI
+springdoc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+
+# ETC
+lombok = { module = "org.projectlombok:lombok" }
+dotenv = { module = "me.paulschwarz:spring-dotenv", version.ref = "springDotenv" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+
+
+[bundles]
+aws = ["aws-s3", "aws-auth", "aws-core"]

@@ -1,6 +1,6 @@
 # TableLink Restaurant
 
-TableLink의 음식점 도메인 입니다.
+TableLink의 음식점 정보와 운영일, 시간대별 좌석 재고를 관리하는 서비스입니다.
 
 ## 주요 역할
 
@@ -26,3 +26,24 @@ TableLink의 음식점 도메인 입니다.
 
 해당 서비스 디렉터리의 `.env.example`을 참고하여
 `.env` 파일을 생성하고 필요한 환경변수를 설정합니다.
+
+## 기본 포트
+
+- 8081
+
+## 빌드 및 실행
+
+프로젝트 루트에서 실행합니다.
+
+```bash
+./gradlew :services:restaurant:build
+./gradlew :services:restaurant:bootRun
+```
+
+## Swagger
+
+http://localhost:8081/swagger-ui/index.html
+
+## Health Check
+
+http://localhost:8081/actuator/health
