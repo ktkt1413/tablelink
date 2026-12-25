@@ -1,7 +1,7 @@
-package com.tablelink.backoffice.application.controller;
+package com.tablelink.backoffice.onboarding.controller;
 
-import com.tablelink.backoffice.application.dtos.ApplicationAiReviewResponseDto;
-import com.tablelink.backoffice.application.service.ApplicationAiService;
+import com.tablelink.backoffice.onboarding.dtos.ApplicationAiReviewResponseDto;
+import com.tablelink.backoffice.onboarding.service.ApplicationAiService;
 import com.tablelink.backoffice.common.security.Action;
 import com.tablelink.backoffice.user.annotation.Authorize;
 import io.swagger.v3.oas.annotations.Operation;

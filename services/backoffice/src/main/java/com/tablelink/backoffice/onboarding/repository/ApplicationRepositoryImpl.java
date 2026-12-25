@@ -1,7 +1,7 @@
-package com.tablelink.backoffice.application.repository;
+package com.tablelink.backoffice.onboarding.repository;
 
-import com.tablelink.backoffice.application.dtos.ApplicationResponseDto;
-import com.tablelink.backoffice.application.dtos.ApplicationSearchDto;
+import com.tablelink.backoffice.onboarding.dtos.ApplicationResponseDto;
+import com.tablelink.backoffice.onboarding.dtos.ApplicationSearchDto;
 import com.tablelink.backoffice.common.enums.BusinessType;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Projections;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static com.tablelink.backoffice.application.entity.QApplication.application;
+import static com.tablelink.backoffice.onboarding.entity.QApplication.application;
 
 @Repository
 @RequiredArgsConstructor

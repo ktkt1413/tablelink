@@ -1,7 +1,7 @@
-package com.tablelink.backoffice.application.entity;
+package com.tablelink.backoffice.onboarding.entity;
 
 
-import com.tablelink.backoffice.application.dtos.ApplicationRequestDto;
+import com.tablelink.backoffice.onboarding.dtos.ApplicationRequestDto;
 import com.tablelink.backoffice.common.enums.ApplicationStatus;
 import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.exception.BusinessException;

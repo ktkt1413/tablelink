@@ -1,7 +1,6 @@
 package com.tablelink.backoffice.client;
 
-import com.tablelink.backoffice.application.entity.Application;
-import com.tablelink.backoffice.client.OpenAiReviewClientImpl;
+import com.tablelink.backoffice.onboarding.entity.Application;
 import com.tablelink.backoffice.common.enums.ApplicationStatus;
 import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.exception.BusinessException;

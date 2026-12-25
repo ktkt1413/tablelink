@@ -1,6 +1,6 @@
 package com.tablelink.backoffice.client.mapper;
 
-import com.tablelink.backoffice.application.entity.Application;
+import com.tablelink.backoffice.onboarding.entity.Application;
 import com.tablelink.backoffice.client.dtos.ExhibitionCreateArtistRequestDto;
 import com.tablelink.backoffice.client.dtos.ExhibitionCreateRequestDto;
 import com.tablelink.backoffice.client.enums.exhibition.Region;

@@ -1,7 +1,7 @@
-package com.tablelink.backoffice.application.dtos;
+package com.tablelink.backoffice.onboarding.dtos;
 
 
-import com.tablelink.backoffice.application.entity.Application;
+import com.tablelink.backoffice.onboarding.entity.Application;
 import com.tablelink.backoffice.common.enums.ApplicationStatus;
 import com.tablelink.backoffice.common.enums.BusinessType;
 import com.fasterxml.jackson.annotation.JsonFormat;

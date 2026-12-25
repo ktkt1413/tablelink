@@ -1,6 +1,6 @@
 package com.tablelink.backoffice.client;
 
-import com.tablelink.backoffice.application.entity.Application;
+import com.tablelink.backoffice.onboarding.entity.Application;
 import com.tablelink.backoffice.client.dtos.AiReviewResult;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;

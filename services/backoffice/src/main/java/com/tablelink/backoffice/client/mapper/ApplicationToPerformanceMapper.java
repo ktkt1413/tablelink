@@ -1,6 +1,6 @@
 package com.tablelink.backoffice.client.mapper;
 
-import com.tablelink.backoffice.application.entity.Application;
+import com.tablelink.backoffice.onboarding.entity.Application;
 import com.tablelink.backoffice.client.dtos.CreatePerformanceRequestDto;
 import com.tablelink.backoffice.client.enums.performance.Grade;
 import com.tablelink.backoffice.client.enums.performance.Type;

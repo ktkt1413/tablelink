@@ -1,7 +1,7 @@
-package com.tablelink.backoffice.application.repository;
+package com.tablelink.backoffice.onboarding.repository;
 
-import com.tablelink.backoffice.application.dtos.ApplicationResponseDto;
-import com.tablelink.backoffice.application.dtos.ApplicationSearchDto;
+import com.tablelink.backoffice.onboarding.dtos.ApplicationResponseDto;
+import com.tablelink.backoffice.onboarding.dtos.ApplicationSearchDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

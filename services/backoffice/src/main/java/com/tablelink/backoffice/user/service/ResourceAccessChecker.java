@@ -1,7 +1,7 @@
 package com.tablelink.backoffice.user.service;
 
-import com.tablelink.backoffice.application.entity.Application;
-import com.tablelink.backoffice.application.repository.ApplicationRepository;
+import com.tablelink.backoffice.onboarding.entity.Application;
+import com.tablelink.backoffice.onboarding.repository.ApplicationRepository;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
 import com.tablelink.backoffice.common.security.AccessGuard;

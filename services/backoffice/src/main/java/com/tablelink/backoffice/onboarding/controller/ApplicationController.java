@@ -1,10 +1,10 @@
-package com.tablelink.backoffice.application.controller;
+package com.tablelink.backoffice.onboarding.controller;
 
 
-import com.tablelink.backoffice.application.dtos.ApplicationRequestDto;
-import com.tablelink.backoffice.application.dtos.ApplicationResponseDto;
-import com.tablelink.backoffice.application.dtos.ApplicationSearchDto;
-import com.tablelink.backoffice.application.service.ApplicationService;
+import com.tablelink.backoffice.onboarding.dtos.ApplicationRequestDto;
+import com.tablelink.backoffice.onboarding.dtos.ApplicationResponseDto;
+import com.tablelink.backoffice.onboarding.dtos.ApplicationSearchDto;
+import com.tablelink.backoffice.onboarding.service.ApplicationService;
 import com.tablelink.backoffice.common.response.ApiResponse;
 import com.tablelink.backoffice.common.security.Action;
 import com.tablelink.backoffice.user.annotation.Authorize;

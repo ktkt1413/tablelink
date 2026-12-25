@@ -1,4 +1,4 @@
-package com.tablelink.backoffice.application.dtos;
+package com.tablelink.backoffice.onboarding.dtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

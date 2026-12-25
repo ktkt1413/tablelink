@@ -1,8 +1,8 @@
-package com.tablelink.backoffice.application.service;
+package com.tablelink.backoffice.onboarding.service;
 
-import com.tablelink.backoffice.application.dtos.ApplicationAiReviewResponseDto;
-import com.tablelink.backoffice.application.entity.Application;
-import com.tablelink.backoffice.application.repository.ApplicationRepository;
+import com.tablelink.backoffice.onboarding.dtos.ApplicationAiReviewResponseDto;
+import com.tablelink.backoffice.onboarding.entity.Application;
+import com.tablelink.backoffice.onboarding.repository.ApplicationRepository;
 import com.tablelink.backoffice.client.dtos.AiReviewResult;
 import com.tablelink.backoffice.client.OpenAiReviewClient;
 import com.tablelink.backoffice.common.exception.BusinessException;

@@ -1,7 +1,7 @@
-package com.tablelink.backoffice.application.repository;
+package com.tablelink.backoffice.onboarding.repository;
 
 
-import com.tablelink.backoffice.application.entity.Application;
+import com.tablelink.backoffice.onboarding.entity.Application;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
