@@ -1,8 +1,8 @@
 package com.tablelink.backoffice.onboarding.dtos;
 
 
-import com.tablelink.backoffice.onboarding.entity.Application;
-import com.tablelink.backoffice.common.enums.ApplicationStatus;
+import com.tablelink.backoffice.onboarding.entity.SellerApplication;
+import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
 import com.tablelink.backoffice.common.enums.BusinessType;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -32,7 +32,7 @@ public class ApplicationResponseDto {
     private String address;
     private String contactNumber;
     private String email;
-    private ApplicationStatus status;
+    private SellerApplicationStatus status;
 
     @JsonFormat(pattern = "HH:mm")
     private LocalDateTime createdAt;
@@ -40,20 +40,20 @@ public class ApplicationResponseDto {
     @JsonFormat(pattern = "HH:mm")
     private LocalDateTime updatedAt;
 
-    public static ApplicationResponseDto from(Application application) {
+    public static ApplicationResponseDto from(SellerApplication sellerApplication) {
         return ApplicationResponseDto.builder()
-                .id(application.getId())
-                .sellerId(application.getSellerId())
-                .registrationNumber(application.getRegistrationNumber())
-                .businessName(application.getBusinessName())
-                .owner(application.getOwner())
-                .businessType(application.getBusinessType())
-                .address(application.getAddress())
-                .contactNumber(application.getContactNumber())
-                .email(application.getEmail())
-                .status(application.getStatus())
-                .createdAt(application.getCreatedAt())
-                .updatedAt(application.getUpdatedAt())
+                .id(sellerApplication.getId())
+                .sellerId(sellerApplication.getSellerId())
+                .registrationNumber(sellerApplication.getRegistrationNumber())
+                .businessName(sellerApplication.getBusinessName())
+                .owner(sellerApplication.getOwner())
+                .businessType(sellerApplication.getBusinessType())
+                .address(sellerApplication.getAddress())
+                .contactNumber(sellerApplication.getContactNumber())
+                .email(sellerApplication.getEmail())
+                .status(sellerApplication.getStatus())
+                .createdAt(sellerApplication.getCreatedAt())
+                .updatedAt(sellerApplication.getUpdatedAt())
                 .build();
     }
 

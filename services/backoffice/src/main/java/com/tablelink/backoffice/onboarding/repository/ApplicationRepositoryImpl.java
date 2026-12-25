@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static com.tablelink.backoffice.onboarding.entity.QApplication.application;
+import static com.tablelink.backoffice.onboarding.entity.QSellerApplication.sellerApplication;
 
 @Repository
 @RequiredArgsConstructor
@@ -30,13 +30,13 @@ public class ApplicationRepositoryImpl implements ApplicationRepositoryCustom {
 
         //Id 조회
         if (searchDto.getId() != null) {
-            builder.and(application.id.eq(searchDto.getId()));
+            builder.and(sellerApplication.id.eq(searchDto.getId()));
         }
         if (searchDto.getSellerId() != null) {
-            builder.and(application.sellerId.eq(searchDto.getSellerId()));
+            builder.and(sellerApplication.sellerId.eq(searchDto.getSellerId()));
         }
         if (searchDto.getRegistrationNumber() != null) {
-            builder.and(application.registrationNumber.eq(searchDto.getRegistrationNumber()));
+            builder.and(sellerApplication.registrationNumber.eq(searchDto.getRegistrationNumber()));
         }
 
         // 다중 조건
@@ -48,28 +48,28 @@ public class ApplicationRepositoryImpl implements ApplicationRepositoryCustom {
         // 실제 조화
         List<ApplicationResponseDto> applications = queryFactory
                 .select(Projections.constructor(ApplicationResponseDto.class,
-                        application.id,
-                        application.sellerId,
-                        application.registrationNumber,
-                        application.businessName,
-                        application.owner,
-                        application.businessType,
-                        application.address,
-                        application.contactNumber,
-                        application.email,
-                        application.status,
-                        application.createdAt,
-                        application.updatedAt
+                        sellerApplication.id,
+                        sellerApplication.sellerId,
+                        sellerApplication.registrationNumber,
+                        sellerApplication.businessName,
+                        sellerApplication.owner,
+                        sellerApplication.businessType,
+                        sellerApplication.address,
+                        sellerApplication.contactNumber,
+                        sellerApplication.email,
+                        sellerApplication.status,
+                        sellerApplication.createdAt,
+                        sellerApplication.updatedAt
                 ))
-                .from(application)
+                .from(sellerApplication)
                 .where(builder)
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
         // 전체 카운트
         Long total = queryFactory
-                .select(application.count())
-                .from(application)
+                .select(sellerApplication.count())
+                .from(sellerApplication)
                 .where(builder)
                 .fetchOne();
 
@@ -80,22 +80,22 @@ public class ApplicationRepositoryImpl implements ApplicationRepositoryCustom {
 
     // 사업명 조회
     private BooleanExpression businessNameContains(String name) {
-        return name != null ? application.businessName.containsIgnoreCase(name) : null;
+        return name != null ? sellerApplication.businessName.containsIgnoreCase(name) : null;
     }
 
     // 사장 이름으로 조회
     private BooleanExpression ownerContains(String name) {
-        return name != null ? application.owner.containsIgnoreCase(name) : null;
+        return name != null ? sellerApplication.owner.containsIgnoreCase(name) : null;
     }
 
     // 기간 조회
     private BooleanExpression orderDateBetween(LocalDateTime start, LocalDateTime end) {
         if (start != null && end != null) {
-            return application.createdAt.between(start, end);
+            return sellerApplication.createdAt.between(start, end);
         } else if (start != null) {
-            return application.createdAt.goe(start);
+            return sellerApplication.createdAt.goe(start);
         } else if (end != null) {
-            return application.createdAt.lt(end);
+            return sellerApplication.createdAt.lt(end);
         } else {
             return null;
         }
@@ -104,6 +104,6 @@ public class ApplicationRepositoryImpl implements ApplicationRepositoryCustom {
 
     //신청 사업 타입별 조회
     private BooleanExpression BusinessTypeEq(BusinessType type) {
-        return type != null ? application.businessType.eq(type) : null;
+        return type != null ? sellerApplication.businessType.eq(type) : null;
     }
 }

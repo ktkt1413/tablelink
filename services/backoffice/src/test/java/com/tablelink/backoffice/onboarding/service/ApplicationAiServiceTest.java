@@ -1,11 +1,11 @@
 package com.tablelink.backoffice.onboarding.service;
 
 import com.tablelink.backoffice.onboarding.dtos.ApplicationAiReviewResponseDto;
-import com.tablelink.backoffice.onboarding.entity.Application;
+import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import com.tablelink.backoffice.onboarding.repository.ApplicationRepository;
 import com.tablelink.backoffice.client.dtos.AiReviewResult;
 import com.tablelink.backoffice.client.OpenAiReviewClient;
-import com.tablelink.backoffice.common.enums.ApplicationStatus;
+import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
 import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
@@ -46,15 +46,15 @@ class ApplicationAiServiceTest {
 
     @Test
     void reviewApplicationReturnsAiReviewDtoWhenApplicationExists() {
-        Application application = createApplication();
+        SellerApplication sellerApplication = createApplication();
         AiReviewResult result = new AiReviewResult(
                 "서울 강남구 소재 음식점 등록 신청입니다.",
                 List.of("승인 사유 1", "승인 사유 2", "승인 사유 3"),
                 List.of()
         );
 
-        given(repository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(application));
-        given(openAiReviewClient.review(application)).willReturn(result);
+        given(repository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(sellerApplication));
+        given(openAiReviewClient.review(sellerApplication)).willReturn(result);
 
         ApplicationAiReviewResponseDto response = applicationAiService.reviewApplication(1L);
 
@@ -66,15 +66,15 @@ class ApplicationAiServiceTest {
 
     @Test
     void reviewApplicationReturnsOnlyRejectionReasonsWhenBothDirectionsExist() {
-        Application application = createApplication();
+        SellerApplication sellerApplication = createApplication();
         AiReviewResult result = new AiReviewResult(
                 "서울 강남구 소재 음식점 등록 신청입니다.",
                 List.of("승인 사유 1", "승인 사유 2", "승인 사유 3"),
                 List.of("반려 사유 1", "반려 사유 2", "반려 사유 3")
         );
 
-        given(repository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(application));
-        given(openAiReviewClient.review(application)).willReturn(result);
+        given(repository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(sellerApplication));
+        given(openAiReviewClient.review(sellerApplication)).willReturn(result);
 
         ApplicationAiReviewResponseDto response = applicationAiService.reviewApplication(1L);
 
@@ -84,10 +84,10 @@ class ApplicationAiServiceTest {
 
     @Test
     void reviewApplicationWrapsOpenAiFailureAsBusinessException() {
-        Application application = createApplication();
+        SellerApplication sellerApplication = createApplication();
 
-        given(repository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(application));
-        given(openAiReviewClient.review(application))
+        given(repository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(sellerApplication));
+        given(openAiReviewClient.review(sellerApplication))
                 .willThrow(new BusinessException(ErrorCode.AI_REVIEW_FAILED));
 
         assertThatThrownBy(() -> applicationAiService.reviewApplication(1L))
@@ -96,8 +96,8 @@ class ApplicationAiServiceTest {
                 .isEqualTo(ErrorCode.AI_REVIEW_FAILED);
     }
 
-    private Application createApplication() {
-        return Application.builder()
+    private SellerApplication createApplication() {
+        return SellerApplication.builder()
                 .id(1L)
                 .sellerId(10L)
                 .registrationNumber(1234567890L)
@@ -107,7 +107,7 @@ class ApplicationAiServiceTest {
                 .address("서울 강남구")
                 .contactNumber("010-1234-5678")
                 .email("owner@example.com")
-                .status(ApplicationStatus.APPROVAL_REQUESTED)
+                .status(SellerApplicationStatus.APPROVAL_REQUESTED)
                 .build();
     }
 }

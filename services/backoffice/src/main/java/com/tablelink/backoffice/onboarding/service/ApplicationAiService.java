@@ -1,7 +1,7 @@
 package com.tablelink.backoffice.onboarding.service;
 
 import com.tablelink.backoffice.onboarding.dtos.ApplicationAiReviewResponseDto;
-import com.tablelink.backoffice.onboarding.entity.Application;
+import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import com.tablelink.backoffice.onboarding.repository.ApplicationRepository;
 import com.tablelink.backoffice.client.dtos.AiReviewResult;
 import com.tablelink.backoffice.client.OpenAiReviewClient;
@@ -22,14 +22,14 @@ public class ApplicationAiService {
 
     @Transactional(readOnly = true)
     public ApplicationAiReviewResponseDto reviewApplication(Long applicationId) {
-        Application application = repository.findByIdAndDeletedAtIsNull(applicationId)
+        SellerApplication sellerApplication = repository.findByIdAndDeletedAtIsNull(applicationId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
 
-        AiReviewResult result = openAiReviewClient.review(application);
+        AiReviewResult result = openAiReviewClient.review(sellerApplication);
         AiReviewResult singleDirectionResult = selectSingleDirection(result);
 
         return ApplicationAiReviewResponseDto.builder()
-                .applicationId(application.getId())
+                .applicationId(sellerApplication.getId())
                 .summary(singleDirectionResult.summary())
                 .approvalReasons(singleDirectionResult.approvalReasons())
                 .rejectionReasons(singleDirectionResult.rejectionReasons())

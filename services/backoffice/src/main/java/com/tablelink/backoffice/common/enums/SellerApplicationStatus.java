@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum ApplicationStatus {
+public enum SellerApplicationStatus {
     PENDING("대기"),
     APPROVING("승인 처리 중"),
     APPROVED("승인"),

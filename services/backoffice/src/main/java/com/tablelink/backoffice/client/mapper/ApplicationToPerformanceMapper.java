@@ -1,6 +1,6 @@
 package com.tablelink.backoffice.client.mapper;
 
-import com.tablelink.backoffice.onboarding.entity.Application;
+import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import com.tablelink.backoffice.client.dtos.CreatePerformanceRequestDto;
 import com.tablelink.backoffice.client.enums.performance.Grade;
 import com.tablelink.backoffice.client.enums.performance.Type;
@@ -10,11 +10,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class ApplicationToPerformanceMapper {
-    public static CreatePerformanceRequestDto toPerformanceRequestDto(Application application) {
+    public static CreatePerformanceRequestDto toPerformanceRequestDto(SellerApplication sellerApplication) {
         return CreatePerformanceRequestDto.builder()
                 // 신청서에서 넘어온 값
-                .sellerId(application.getSellerId())
-                .performanceName(application.getBusinessName())
+                .sellerId(sellerApplication.getSellerId())
+                .performanceName(sellerApplication.getBusinessName())
                 .hallId(1L)                               // 기본값 예시
                 .castList("홍길동,김철수,아이유")          // 예시 출연진
                 .description("기본 공연 설명입니다.")       // 예시 설명

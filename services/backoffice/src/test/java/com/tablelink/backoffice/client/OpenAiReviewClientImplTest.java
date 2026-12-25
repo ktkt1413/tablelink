@@ -1,7 +1,7 @@
 package com.tablelink.backoffice.client;
 
-import com.tablelink.backoffice.onboarding.entity.Application;
-import com.tablelink.backoffice.common.enums.ApplicationStatus;
+import com.tablelink.backoffice.onboarding.entity.SellerApplication;
+import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
 import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
@@ -25,8 +25,8 @@ class OpenAiReviewClientImplTest {
                 .isEqualTo(ErrorCode.AI_REVIEW_FAILED);
     }
 
-    private Application createApplication() {
-        return Application.builder()
+    private SellerApplication createApplication() {
+        return SellerApplication.builder()
                 .id(1L)
                 .sellerId(10L)
                 .registrationNumber(1234567890L)
@@ -36,7 +36,7 @@ class OpenAiReviewClientImplTest {
                 .address("서울 강남구")
                 .contactNumber("010-1234-5678")
                 .email("owner@example.com")
-                .status(ApplicationStatus.APPROVAL_REQUESTED)
+                .status(SellerApplicationStatus.APPROVAL_REQUESTED)
                 .build();
     }
 }
