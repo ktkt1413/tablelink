@@ -1,6 +1,7 @@
 package com.tablelink.backoffice.onboarding.dtos;
 
 
+import com.tablelink.backoffice.onboarding.application.SellerApplicationDetail;
 import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
 import com.tablelink.backoffice.common.enums.BusinessType;
@@ -18,7 +19,7 @@ import java.time.LocalDateTime;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ApplicationResponseDto {
+public class SellerApplicationResponseDto {
 
     private Long id;
     private Long sellerId;
@@ -40,8 +41,8 @@ public class ApplicationResponseDto {
     @JsonFormat(pattern = "HH:mm")
     private LocalDateTime updatedAt;
 
-    public static ApplicationResponseDto from(SellerApplication sellerApplication) {
-        return ApplicationResponseDto.builder()
+    public static SellerApplicationResponseDto from(SellerApplication sellerApplication) {
+        return SellerApplicationResponseDto.builder()
                 .id(sellerApplication.getId())
                 .sellerId(sellerApplication.getSellerId())
                 .registrationNumber(sellerApplication.getRegistrationNumber())
@@ -54,6 +55,24 @@ public class ApplicationResponseDto {
                 .status(sellerApplication.getStatus())
                 .createdAt(sellerApplication.getCreatedAt())
                 .updatedAt(sellerApplication.getUpdatedAt())
+                .build();
+    }
+    public static SellerApplicationResponseDto fromDetail(SellerApplicationDetail detail) {
+        return SellerApplicationResponseDto.builder()
+                .id(detail.id())
+                .sellerId(detail.sellerId())
+                .registrationNumber(detail.registrationNumber())
+                .businessName(detail.businessName())
+                .owner(detail.owner())
+                .businessType(detail.businessType() == null
+                        ? null : BusinessType.valueOf(detail.businessType()))
+                .address(detail.address())
+                .contactNumber(detail.contactNumber())
+                .email(detail.email())
+                .status(detail.status() == null
+                        ? null : SellerApplicationStatus.valueOf(detail.status()))
+                .createdAt(detail.createdAt())
+                .updatedAt(detail.updatedAt())
                 .build();
     }
 

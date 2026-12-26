@@ -1,7 +1,7 @@
 package com.tablelink.backoffice.onboarding.entity;
 
 
-import com.tablelink.backoffice.onboarding.dtos.ApplicationRequestDto;
+import com.tablelink.backoffice.onboarding.dtos.SellerApplicationRequestDto;
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
 import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.exception.BusinessException;
@@ -64,7 +64,7 @@ public class SellerApplication {
 
     //생성
 
-    public static SellerApplication createApplication(ApplicationRequestDto dto, Long userId) {
+    public static SellerApplication createApplication(SellerApplicationRequestDto dto, Long userId) {
         Long sellerIdToUse = (dto.getSellerId() != null) ? dto.getSellerId() : userId;
 
         return SellerApplication.builder()
@@ -82,7 +82,7 @@ public class SellerApplication {
     }
 
     //수정
-    public void updateApplication(ApplicationRequestDto dto) {
+    public void updateApplication(SellerApplicationRequestDto dto) {
         this.registrationNumber = dto.getRegistrationNumber();
         this.businessName = dto.getBusinessName();
         this.owner = dto.getOwner();

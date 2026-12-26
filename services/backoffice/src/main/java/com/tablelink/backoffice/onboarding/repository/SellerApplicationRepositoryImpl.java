@@ -1,7 +1,7 @@
 package com.tablelink.backoffice.onboarding.repository;
 
-import com.tablelink.backoffice.onboarding.dtos.ApplicationResponseDto;
-import com.tablelink.backoffice.onboarding.dtos.ApplicationSearchDto;
+import com.tablelink.backoffice.onboarding.dtos.SellerApplicationResponseDto;
+import com.tablelink.backoffice.onboarding.dtos.SellerApplicationSearchDto;
 import com.tablelink.backoffice.common.enums.BusinessType;
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Projections;
@@ -20,11 +20,11 @@ import static com.tablelink.backoffice.onboarding.entity.QSellerApplication.sell
 
 @Repository
 @RequiredArgsConstructor
-public class ApplicationRepositoryImpl implements ApplicationRepositoryCustom {
+public class SellerApplicationRepositoryImpl implements SellerApplicationRepositoryCustom {
     private final JPAQueryFactory queryFactory;
 
     @Override
-    public Page<ApplicationResponseDto> searchApplication(ApplicationSearchDto searchDto, Pageable pageable) {
+    public Page<SellerApplicationResponseDto> searchApplication(SellerApplicationSearchDto searchDto, Pageable pageable) {
 
         BooleanBuilder builder = new BooleanBuilder();
 
@@ -46,8 +46,8 @@ public class ApplicationRepositoryImpl implements ApplicationRepositoryCustom {
         builder.and(BusinessTypeEq(searchDto.getBusinessType()));
 
         // 실제 조화
-        List<ApplicationResponseDto> applications = queryFactory
-                .select(Projections.constructor(ApplicationResponseDto.class,
+        List<SellerApplicationResponseDto> applications = queryFactory
+                .select(Projections.constructor(SellerApplicationResponseDto.class,
                         sellerApplication.id,
                         sellerApplication.sellerId,
                         sellerApplication.registrationNumber,

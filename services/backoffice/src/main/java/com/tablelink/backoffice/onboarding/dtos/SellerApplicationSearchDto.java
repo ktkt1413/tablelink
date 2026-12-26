@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
-public class ApplicationSearchDto {
+public class SellerApplicationSearchDto {
 
     private Long id;
     private Long sellerId;

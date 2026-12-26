@@ -11,7 +11,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class ApplicationRequestDto {
+public class SellerApplicationRequestDto {
 
     @NotNull(message = "사업자 등록번호는 필수입니다.")
     private Long registrationNumber;

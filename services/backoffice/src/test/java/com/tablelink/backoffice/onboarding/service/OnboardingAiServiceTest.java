@@ -1,8 +1,8 @@
 package com.tablelink.backoffice.onboarding.service;
 
-import com.tablelink.backoffice.onboarding.dtos.ApplicationAiReviewResponseDto;
+import com.tablelink.backoffice.onboarding.dtos.OnboardingAiReviewResponseDto;
 import com.tablelink.backoffice.onboarding.entity.SellerApplication;
-import com.tablelink.backoffice.onboarding.repository.ApplicationRepository;
+import com.tablelink.backoffice.onboarding.repository.SellerApplicationRepository;
 import com.tablelink.backoffice.client.dtos.AiReviewResult;
 import com.tablelink.backoffice.client.OpenAiReviewClient;
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
@@ -23,22 +23,22 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
 @ExtendWith(MockitoExtension.class)
-class ApplicationAiServiceTest {
+class OnboardingAiServiceTest {
 
     @Mock
-    private ApplicationRepository repository;
+    private SellerApplicationRepository repository;
 
     @Mock
     private OpenAiReviewClient openAiReviewClient;
 
     @InjectMocks
-    private ApplicationAiService applicationAiService;
+    private OnboardingAiService onboardingAiService;
 
     @Test
     void reviewApplicationThrowsApplicationNotFoundWhenApplicationDoesNotExist() {
         given(repository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.empty());
 
-        assertThatThrownBy(() -> applicationAiService.reviewApplication(1L))
+        assertThatThrownBy(() -> onboardingAiService.reviewApplication(1L))
                 .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.APPLICATION_NOT_FOUND);
@@ -56,7 +56,7 @@ class ApplicationAiServiceTest {
         given(repository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(sellerApplication));
         given(openAiReviewClient.review(sellerApplication)).willReturn(result);
 
-        ApplicationAiReviewResponseDto response = applicationAiService.reviewApplication(1L);
+        OnboardingAiReviewResponseDto response = onboardingAiService.reviewApplication(1L);
 
         assertThat(response.getApplicationId()).isEqualTo(1L);
         assertThat(response.getSummary()).isEqualTo("서울 강남구 소재 음식점 등록 신청입니다.");
@@ -76,7 +76,7 @@ class ApplicationAiServiceTest {
         given(repository.findByIdAndDeletedAtIsNull(1L)).willReturn(Optional.of(sellerApplication));
         given(openAiReviewClient.review(sellerApplication)).willReturn(result);
 
-        ApplicationAiReviewResponseDto response = applicationAiService.reviewApplication(1L);
+        OnboardingAiReviewResponseDto response = onboardingAiService.reviewApplication(1L);
 
         assertThat(response.getApprovalReasons()).isEmpty();
         assertThat(response.getRejectionReasons()).hasSize(3);
@@ -90,7 +90,7 @@ class ApplicationAiServiceTest {
         given(openAiReviewClient.review(sellerApplication))
                 .willThrow(new BusinessException(ErrorCode.AI_REVIEW_FAILED));
 
-        assertThatThrownBy(() -> applicationAiService.reviewApplication(1L))
+        assertThatThrownBy(() -> onboardingAiService.reviewApplication(1L))
                 .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.AI_REVIEW_FAILED);

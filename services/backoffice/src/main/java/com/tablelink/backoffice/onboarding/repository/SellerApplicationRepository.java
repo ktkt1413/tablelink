@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface ApplicationRepository extends JpaRepository<SellerApplication, Long>, ApplicationRepositoryCustom {
+public interface SellerApplicationRepository extends JpaRepository<SellerApplication, Long>, SellerApplicationRepositoryCustom {
     Optional<SellerApplication> findByIdAndDeletedAtIsNull(Long id);
 }

@@ -1,10 +1,10 @@
 package com.tablelink.backoffice.onboarding.service;
 
-import com.tablelink.backoffice.onboarding.dtos.ApplicationRequestDto;
-import com.tablelink.backoffice.onboarding.dtos.ApplicationResponseDto;
-import com.tablelink.backoffice.onboarding.dtos.ApplicationSearchDto;
+import com.tablelink.backoffice.onboarding.dtos.SellerApplicationRequestDto;
+import com.tablelink.backoffice.onboarding.dtos.SellerApplicationResponseDto;
+import com.tablelink.backoffice.onboarding.dtos.SellerApplicationSearchDto;
 import com.tablelink.backoffice.onboarding.entity.SellerApplication;
-import com.tablelink.backoffice.onboarding.repository.ApplicationRepository;
+import com.tablelink.backoffice.onboarding.repository.SellerApplicationRepository;
 import com.tablelink.backoffice.client.mapper.ApplicationToExhibitionMapper;
 import com.tablelink.backoffice.client.mapper.ApplicationToPerformanceMapper;
 import com.tablelink.backoffice.client.mapper.ApplicationToRestaurantMapper;
@@ -32,68 +32,58 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 @Service
 @RequiredArgsConstructor
-public class ApplicationService {
-    private final ApplicationRepository repository;
+public class OnboardingService {
+    private final SellerApplicationRepository sellerApplicationRepository;
     private final ExhibitionClient exhibitionClient;
     private final RestaurantClient restaurantClient;
     private final PerformanceClient performanceClient;
     private final KafkaMessagePublisher kafkaMessagePublisher;  // 카프카 프로듀서
 
-
-    // 단건 조회
-    @Transactional
-    public ApplicationResponseDto getApplication(Long id) {
-
-        SellerApplication sellerApplication = repository.findByIdAndDeletedAtIsNull(id)
-                .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
-        return ApplicationResponseDto.from(sellerApplication);
-    }
-
     // 목록 조회 사업장명, 사업주명, 사업 종류, 기간 검색
     @Transactional
-    public Page<ApplicationResponseDto> getApplications(ApplicationSearchDto searchDto, Pageable pageable) {
+    public Page<SellerApplicationResponseDto> getApplications(SellerApplicationSearchDto searchDto, Pageable pageable) {
 
-        return repository.searchApplication(searchDto, pageable);
+        return sellerApplicationRepository.searchApplication(searchDto, pageable);
     }
 
     // 신청서 생성
     @Transactional
-    public ApplicationResponseDto createApplication(ApplicationRequestDto dto, Long userId) {
+    public SellerApplicationResponseDto createApplication(SellerApplicationRequestDto dto, Long userId) {
 
         SellerApplication sellerApplication = SellerApplication.createApplication(dto, userId);
-        repository.save(sellerApplication);
-        return ApplicationResponseDto.from(sellerApplication);
+        sellerApplicationRepository.save(sellerApplication);
+        return SellerApplicationResponseDto.from(sellerApplication);
     }
 
     // 신청서 수정
     @Transactional
-    public ApplicationResponseDto updateApplication(Long id, ApplicationRequestDto dto) {
+    public SellerApplicationResponseDto updateApplication(Long id, SellerApplicationRequestDto dto) {
 
-        SellerApplication sellerApplication = repository.findByIdAndDeletedAtIsNull(id)
+        SellerApplication sellerApplication = sellerApplicationRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
         sellerApplication.updateApplication(dto);
-        repository.save(sellerApplication);
-        return ApplicationResponseDto.from(sellerApplication);
+        sellerApplicationRepository.save(sellerApplication);
+        return SellerApplicationResponseDto.from(sellerApplication);
     }
 
     // 신청서 삭제
     @Transactional
     public void deleteApplication(Long id) {
 
-        SellerApplication sellerApplication = repository.findByIdAndDeletedAtIsNull(id)
+        SellerApplication sellerApplication = sellerApplicationRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
-        repository.delete(sellerApplication);
+        sellerApplicationRepository.delete(sellerApplication);
     }
 
     //신청서 승인 요청
     @Transactional
     public void requestApproval(Long id, Long userId) {
 
-        SellerApplication sellerApplication = repository.findByIdAndDeletedAtIsNull(id)
+        SellerApplication sellerApplication = sellerApplicationRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
 
         sellerApplication.setStatus(SellerApplicationStatus.APPROVAL_REQUESTED);
-        repository.save(sellerApplication);
+        sellerApplicationRepository.save(sellerApplication);
 
         // 관리자에게 승인 요청 알람 전송
         BackofficeRegisterDto dto = new BackofficeRegisterDto(
@@ -113,25 +103,25 @@ public class ApplicationService {
 
     // 신청서 승인
     @Transactional(noRollbackFor = BusinessException.class)
-    public ApplicationResponseDto approveApplication(Long id, Long userId, UserRole role) {
+    public SellerApplicationResponseDto approveApplication(Long id, Long userId, UserRole role) {
 
-        SellerApplication sellerApplication = repository.findByIdAndDeletedAtIsNull(id)
+        SellerApplication sellerApplication = sellerApplicationRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
 
         sellerApplication.startApproval();
-        repository.saveAndFlush(sellerApplication);
+        sellerApplicationRepository.saveAndFlush(sellerApplication);
 
         try {
             // 외부 서비스 호출 (OpenFeign 사용)
             registerExternalService(sellerApplication, userId, role);
         } catch (BusinessException e) {
             sellerApplication.failApproval();
-            repository.save(sellerApplication);
+            sellerApplicationRepository.save(sellerApplication);
             throw e;
         }
 
         sellerApplication.approve();
-        repository.save(sellerApplication);
+        sellerApplicationRepository.save(sellerApplication);
 
         // 신청자에게 승인 알람 전송
         ServiceRegisterRequestDto dto = new ServiceRegisterRequestDto(
@@ -145,18 +135,18 @@ public class ApplicationService {
         String topic = ServiceTypeMapper.fromBusinessType(sellerApplication.getBusinessType()).name().toLowerCase();
         sendRegisterResultAfterCommit(topic, dto);
 
-        return ApplicationResponseDto.from(sellerApplication);
+        return SellerApplicationResponseDto.from(sellerApplication);
     }
 
     //신청서 거절
     @Transactional
-    public ApplicationResponseDto rejectApplication(Long id, Long userId) {
+    public SellerApplicationResponseDto rejectApplication(Long id, Long userId) {
 
-        SellerApplication sellerApplication = repository.findByIdAndDeletedAtIsNull(id)
+        SellerApplication sellerApplication = sellerApplicationRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
 
         sellerApplication.reject();
-        repository.save(sellerApplication);
+        sellerApplicationRepository.save(sellerApplication);
 
         // 신청자에게 거절 알람 전송
         ServiceRegisterRequestDto dto = new ServiceRegisterRequestDto(
@@ -170,7 +160,7 @@ public class ApplicationService {
         String topic = ServiceTypeMapper.fromBusinessType(sellerApplication.getBusinessType()).name().toLowerCase();
         sendRegisterResultAfterCommit(topic, dto);
 
-        return ApplicationResponseDto.from(sellerApplication);
+        return SellerApplicationResponseDto.from(sellerApplication);
     }
 
     //외부 서비스 호출

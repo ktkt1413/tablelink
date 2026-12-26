@@ -1,7 +1,7 @@
 package com.tablelink.backoffice.onboarding.controller;
 
-import com.tablelink.backoffice.onboarding.dtos.ApplicationAiReviewResponseDto;
-import com.tablelink.backoffice.onboarding.service.ApplicationAiService;
+import com.tablelink.backoffice.onboarding.dtos.OnboardingAiReviewResponseDto;
+import com.tablelink.backoffice.onboarding.service.OnboardingAiService;
 import com.tablelink.backoffice.common.security.Action;
 import com.tablelink.backoffice.user.annotation.Authorize;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,16 +23,16 @@ import org.springframework.web.bind.annotation.RestController;
         @SecurityRequirement(name = "X-User-Id"),
         @SecurityRequirement(name = "X-User-Role")
 })
-public class ApplicationAiController {
+public class OnboardingAiController {
 
-    private final ApplicationAiService applicationAiService;
+    private final OnboardingAiService onboardingAiService;
 
     @Operation(summary = "입점 신청서 AI 검토", description = "입점 신청서 내용을 AI로 검토하고 결과를 반환합니다.")
     @Authorize(action = Action.READ, resourceId = "applicationId")
     @PostMapping("/{applicationId}/ai-review")
-    public ResponseEntity<ApplicationAiReviewResponseDto> reviewApplication(
+    public ResponseEntity<OnboardingAiReviewResponseDto> reviewApplication(
             @PathVariable Long applicationId
     ) {
-        return ResponseEntity.ok(applicationAiService.reviewApplication(applicationId));
+        return ResponseEntity.ok(onboardingAiService.reviewApplication(applicationId));
     }
 }

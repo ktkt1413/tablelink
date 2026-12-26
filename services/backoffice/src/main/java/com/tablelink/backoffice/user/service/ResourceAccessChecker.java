@@ -1,7 +1,7 @@
 package com.tablelink.backoffice.user.service;
 
 import com.tablelink.backoffice.onboarding.entity.SellerApplication;
-import com.tablelink.backoffice.onboarding.repository.ApplicationRepository;
+import com.tablelink.backoffice.onboarding.repository.SellerApplicationRepository;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
 import com.tablelink.backoffice.common.security.AccessGuard;
@@ -23,12 +23,12 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ResourceAccessChecker {
 
-    private final ApplicationRepository applicationRepository;
+    private final SellerApplicationRepository sellerApplicationRepository;
 
     public void checkPermission(Passport passport, Action action, UserRole[] roles, Long objectId) {
         ResourceScope scope = null;
         if (objectId != null) {
-            SellerApplication app = applicationRepository.findByIdAndDeletedAtIsNull(objectId)
+            SellerApplication app = sellerApplicationRepository.findByIdAndDeletedAtIsNull(objectId)
                     .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
             log.info("SellerApplication found: id={}, sellerId={}", app.getId(), app.getSellerId());
 
