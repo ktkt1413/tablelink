@@ -1,6 +1,6 @@
 package com.tablelink.backoffice.client;
 
-import com.tablelink.backoffice.application.entity.Application;
+import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import com.tablelink.backoffice.client.dtos.AiReviewResult;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
@@ -34,7 +34,7 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
     private String model;
 
     @Override
-    public AiReviewResult review(Application application) {
+    public AiReviewResult review(SellerApplication sellerApplication) {
         if (apiKey == null || apiKey.isBlank()) {
             throw new BusinessException(ErrorCode.AI_REVIEW_FAILED, "OpenAI API key가 설정되지 않았습니다.");
         }
@@ -45,23 +45,23 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
                     .uri(OPENAI_CHAT_COMPLETIONS_URL)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(createRequest(application))
+                    .body(createRequest(sellerApplication))
                     .retrieve()
                     .body(OpenAiChatResponse.class);
 
             String content = extractContent(response);
-            return parseResultOrFallback(application, content);
+            return parseResultOrFallback(sellerApplication, content);
         } catch (RestClientException e) {
             throw new BusinessException(ErrorCode.AI_REVIEW_FAILED, "OpenAI API 호출에 실패했습니다.");
         }
     }
 
-    private OpenAiChatRequest createRequest(Application application) {
+    private OpenAiChatRequest createRequest(SellerApplication sellerApplication) {
         return new OpenAiChatRequest(
                 model,
                 List.of(
                         new OpenAiMessage("system", createSystemPrompt()),
-                        new OpenAiMessage("user", createUserPrompt(application))
+                        new OpenAiMessage("user", createUserPrompt(sellerApplication))
                 ),
                 Map.of("type", "json_object")
         );
@@ -91,7 +91,7 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
                 """;
     }
 
-    private String createUserPrompt(Application application) {
+    private String createUserPrompt(SellerApplication sellerApplication) {
         return """
                 다음 신청서를 검토 보조 관점에서 분석하세요.
 
@@ -106,16 +106,16 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
                 이메일: %s
                 현재 상태: %s
                 """.formatted(
-                application.getId(),
-                valueOf(application.getSellerId()),
-                valueOf(application.getRegistrationNumber()),
-                valueOf(application.getBusinessName()),
-                valueOf(application.getOwner()),
-                valueOf(application.getBusinessType()),
-                valueOf(application.getAddress()),
-                valueOf(application.getContactNumber()),
-                valueOf(application.getEmail()),
-                valueOf(application.getStatus())
+                sellerApplication.getId(),
+                valueOf(sellerApplication.getSellerId()),
+                valueOf(sellerApplication.getRegistrationNumber()),
+                valueOf(sellerApplication.getBusinessName()),
+                valueOf(sellerApplication.getOwner()),
+                valueOf(sellerApplication.getBusinessType()),
+                valueOf(sellerApplication.getAddress()),
+                valueOf(sellerApplication.getContactNumber()),
+                valueOf(sellerApplication.getEmail()),
+                valueOf(sellerApplication.getStatus())
         );
     }
 
@@ -131,7 +131,7 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
         return message.content();
     }
 
-    private AiReviewResult parseResultOrFallback(Application application, String content) {
+    private AiReviewResult parseResultOrFallback(SellerApplication sellerApplication, String content) {
         try {
             JsonNode root = objectMapper.readTree(content);
             String summary = root.path("summary").asText(null);
@@ -139,12 +139,12 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
             List<String> rejectionReasons = readStringList(root.path("rejectionReasons"));
 
             if (summary == null) {
-                return fallback(application);
+                return fallback(sellerApplication);
             }
 
-            return selectSingleDirection(application, summary, approvalReasons, rejectionReasons);
+            return selectSingleDirection(sellerApplication, summary, approvalReasons, rejectionReasons);
         } catch (JsonProcessingException e) {
-            return fallback(application);
+            return fallback(sellerApplication);
         }
     }
 
@@ -158,30 +158,30 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
         );
     }
 
-    private AiReviewResult fallback(Application application) {
-        List<String> rejectionReasons = createFallbackRejectionReasons(application);
+    private AiReviewResult fallback(SellerApplication sellerApplication) {
+        List<String> rejectionReasons = createFallbackRejectionReasons(sellerApplication);
         if (hasAnyReason(rejectionReasons)) {
             return new AiReviewResult(
-                    createFallbackSummary(application),
+                    createFallbackSummary(sellerApplication),
                     List.of(),
                     normalizeReasons(rejectionReasons)
             );
         }
 
         return new AiReviewResult(
-                createFallbackSummary(application),
-                normalizeReasons(createFallbackApprovalReasons(application)),
+                createFallbackSummary(sellerApplication),
+                normalizeReasons(createFallbackApprovalReasons(sellerApplication)),
                 List.of()
         );
     }
 
     private AiReviewResult selectSingleDirection(
-            Application application,
+            SellerApplication sellerApplication,
             String summary,
             List<String> approvalReasons,
             List<String> rejectionReasons
     ) {
-        List<String> fallbackRejectionReasons = createFallbackRejectionReasons(application);
+        List<String> fallbackRejectionReasons = createFallbackRejectionReasons(sellerApplication);
         if (hasAnyReason(fallbackRejectionReasons)) {
             List<String> reasonsToUse = hasAnyReason(rejectionReasons)
                     ? rejectionReasons
@@ -191,66 +191,66 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
 
         List<String> reasonsToUse = hasAnyReason(approvalReasons)
                 ? approvalReasons
-                : createFallbackApprovalReasons(application);
+                : createFallbackApprovalReasons(sellerApplication);
         return new AiReviewResult(summary, normalizeReasons(reasonsToUse), List.of());
     }
 
-    private String createFallbackSummary(Application application) {
+    private String createFallbackSummary(SellerApplication sellerApplication) {
         return "%s 소재의 %s 등록 신청입니다. 사업장명은 %s이며, 입력된 신청 정보를 기준으로 관리자 검토가 필요합니다."
                 .formatted(
-                        valueOf(application.getAddress()),
-                        valueOf(application.getBusinessType()),
-                        valueOf(application.getBusinessName())
+                        valueOf(sellerApplication.getAddress()),
+                        valueOf(sellerApplication.getBusinessType()),
+                        valueOf(sellerApplication.getBusinessName())
                 );
     }
 
-    private List<String> createFallbackApprovalReasons(Application application) {
+    private List<String> createFallbackApprovalReasons(SellerApplication sellerApplication) {
         List<String> reasons = new ArrayList<>();
 
-        if (hasText(application.getBusinessName())) {
+        if (hasText(sellerApplication.getBusinessName())) {
             reasons.add("사업장명이 입력되어 신청 대상 사업장을 확인할 수 있습니다.");
         }
-        if (hasText(application.getOwner())) {
+        if (hasText(sellerApplication.getOwner())) {
             reasons.add("대표자명이 입력되어 신청 주체를 검토할 수 있습니다.");
         }
-        if (application.getBusinessType() != null) {
+        if (sellerApplication.getBusinessType() != null) {
             reasons.add("사업 유형이 입력되어 등록 대상 서비스를 분류할 수 있습니다.");
         }
-        if (application.getRegistrationNumber() != null) {
+        if (sellerApplication.getRegistrationNumber() != null) {
             reasons.add("사업자 등록번호가 입력되어 사업자 정보 확인을 진행할 수 있습니다.");
         }
-        if (hasText(application.getAddress())) {
+        if (hasText(sellerApplication.getAddress())) {
             reasons.add("주소 정보가 입력되어 사업장 위치를 검토할 수 있습니다.");
         }
-        if (hasText(application.getContactNumber())) {
+        if (hasText(sellerApplication.getContactNumber())) {
             reasons.add("연락처가 입력되어 추가 확인 또는 보완 요청이 가능합니다.");
         }
 
         return reasons;
     }
 
-    private List<String> createFallbackRejectionReasons(Application application) {
+    private List<String> createFallbackRejectionReasons(SellerApplication sellerApplication) {
         List<String> reasons = new ArrayList<>();
 
-        if (application.getRegistrationNumber() == null) {
+        if (sellerApplication.getRegistrationNumber() == null) {
             reasons.add("사업자 등록 정보 확인이 필요합니다.");
         }
-        if (!hasText(application.getBusinessName())) {
+        if (!hasText(sellerApplication.getBusinessName())) {
             reasons.add("사업장명 정보 확인이 필요합니다.");
         }
-        if (!hasText(application.getOwner())) {
+        if (!hasText(sellerApplication.getOwner())) {
             reasons.add("대표자명 정보 확인이 필요합니다.");
         }
-        if (application.getBusinessType() == null) {
+        if (sellerApplication.getBusinessType() == null) {
             reasons.add("사업 유형 정보 확인이 필요합니다.");
         }
-        if (!hasText(application.getAddress())) {
+        if (!hasText(sellerApplication.getAddress())) {
             reasons.add("주소 정보 확인이 필요합니다.");
         }
-        if (!hasText(application.getContactNumber())) {
+        if (!hasText(sellerApplication.getContactNumber())) {
             reasons.add("연락처 정보 확인이 필요합니다.");
         }
-        if (!hasText(application.getEmail())) {
+        if (!hasText(sellerApplication.getEmail())) {
             reasons.add("이메일 정보 확인이 필요합니다.");
         }
 

@@ -1,6 +1,6 @@
 package com.tablelink.backoffice.client.mapper;
 
-import com.tablelink.backoffice.application.entity.Application;
+import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import com.tablelink.backoffice.client.dtos.ExhibitionCreateArtistRequestDto;
 import com.tablelink.backoffice.client.dtos.ExhibitionCreateRequestDto;
 import com.tablelink.backoffice.client.enums.exhibition.Region;
@@ -12,13 +12,13 @@ import java.time.LocalTime;
 import java.util.List;
 
 public class ApplicationToExhibitionMapper {
-    public static ExhibitionCreateRequestDto toExhibitionRequestDto(Application application) {
+    public static ExhibitionCreateRequestDto toExhibitionRequestDto(SellerApplication sellerApplication) {
         return ExhibitionCreateRequestDto.builder()
-                // Application 에서 가져오는 값
-                .sellerId(application.getSellerId())
-                .name(application.getBusinessName())
+                // SellerApplication 에서 가져오는 값
+                .sellerId(sellerApplication.getSellerId())
+                .name(sellerApplication.getBusinessName())
                 .place("서울 전시 센터")                  // 기본값
-                .address(application.getAddress())
+                .address(sellerApplication.getAddress())
                 .region(Region.SEOUL)                   // 기본값 (예시: 서울)
                 .grade(Grade.ALL)                       // 기본값 (예시: 전체 관람가)
 
