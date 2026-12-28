@@ -1,4 +1,4 @@
-package com.tablelink.backoffice.onboarding.application;
+package com.tablelink.backoffice.onboarding.application.result;
 
 import java.time.LocalDateTime;
 

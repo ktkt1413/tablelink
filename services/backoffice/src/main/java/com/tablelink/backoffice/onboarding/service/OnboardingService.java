@@ -1,8 +1,6 @@
 package com.tablelink.backoffice.onboarding.service;
 
-import com.tablelink.backoffice.onboarding.dtos.SellerApplicationRequestDto;
 import com.tablelink.backoffice.onboarding.dtos.SellerApplicationResponseDto;
-import com.tablelink.backoffice.onboarding.dtos.SellerApplicationSearchDto;
 import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import com.tablelink.backoffice.onboarding.repository.SellerApplicationRepository;
 import com.tablelink.backoffice.client.mapper.ApplicationToExhibitionMapper;
@@ -22,8 +20,6 @@ import com.tablelink.backoffice.kafka.producer.enums.ServiceType;
 import com.tablelink.backoffice.kafka.producer.enums.Status;
 import com.tablelink.backoffice.user.enums.UserRole;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -38,42 +34,6 @@ public class OnboardingService {
     private final RestaurantClient restaurantClient;
     private final PerformanceClient performanceClient;
     private final KafkaMessagePublisher kafkaMessagePublisher;  // 카프카 프로듀서
-
-    // 목록 조회 사업장명, 사업주명, 사업 종류, 기간 검색
-    @Transactional
-    public Page<SellerApplicationResponseDto> getApplications(SellerApplicationSearchDto searchDto, Pageable pageable) {
-
-        return sellerApplicationRepository.searchApplication(searchDto, pageable);
-    }
-
-    // 신청서 생성
-    @Transactional
-    public SellerApplicationResponseDto createApplication(SellerApplicationRequestDto dto, Long userId) {
-
-        SellerApplication sellerApplication = SellerApplication.createApplication(dto, userId);
-        sellerApplicationRepository.save(sellerApplication);
-        return SellerApplicationResponseDto.from(sellerApplication);
-    }
-
-    // 신청서 수정
-    @Transactional
-    public SellerApplicationResponseDto updateApplication(Long id, SellerApplicationRequestDto dto) {
-
-        SellerApplication sellerApplication = sellerApplicationRepository.findByIdAndDeletedAtIsNull(id)
-                .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
-        sellerApplication.updateApplication(dto);
-        sellerApplicationRepository.save(sellerApplication);
-        return SellerApplicationResponseDto.from(sellerApplication);
-    }
-
-    // 신청서 삭제
-    @Transactional
-    public void deleteApplication(Long id) {
-
-        SellerApplication sellerApplication = sellerApplicationRepository.findByIdAndDeletedAtIsNull(id)
-                .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
-        sellerApplicationRepository.delete(sellerApplication);
-    }
 
     //신청서 승인 요청
     @Transactional

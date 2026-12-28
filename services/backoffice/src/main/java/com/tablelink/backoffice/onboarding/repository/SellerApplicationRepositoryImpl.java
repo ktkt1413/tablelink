@@ -1,19 +1,15 @@
 package com.tablelink.backoffice.onboarding.repository;
 
-import com.tablelink.backoffice.onboarding.dtos.SellerApplicationResponseDto;
-import com.tablelink.backoffice.onboarding.dtos.SellerApplicationSearchDto;
-import com.tablelink.backoffice.common.enums.BusinessType;
 import com.querydsl.core.BooleanBuilder;
-import com.querydsl.core.types.Projections;
-import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
+import com.tablelink.backoffice.onboarding.application.query.SearchSellerApplicationsQuery;
+import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static com.tablelink.backoffice.onboarding.entity.QSellerApplication.sellerApplication;
@@ -21,89 +17,57 @@ import static com.tablelink.backoffice.onboarding.entity.QSellerApplication.sell
 @Repository
 @RequiredArgsConstructor
 public class SellerApplicationRepositoryImpl implements SellerApplicationRepositoryCustom {
+
     private final JPAQueryFactory queryFactory;
 
     @Override
-    public Page<SellerApplicationResponseDto> searchApplication(SellerApplicationSearchDto searchDto, Pageable pageable) {
+    public Page<SellerApplication> searchApplication(
+            SearchSellerApplicationsQuery query, Pageable pageable
+    ) {
+        BooleanBuilder filters = buildFilters(query);
 
-        BooleanBuilder builder = new BooleanBuilder();
-
-        //Id 조회
-        if (searchDto.getId() != null) {
-            builder.and(sellerApplication.id.eq(searchDto.getId()));
-        }
-        if (searchDto.getSellerId() != null) {
-            builder.and(sellerApplication.sellerId.eq(searchDto.getSellerId()));
-        }
-        if (searchDto.getRegistrationNumber() != null) {
-            builder.and(sellerApplication.registrationNumber.eq(searchDto.getRegistrationNumber()));
-        }
-
-        // 다중 조건
-        builder.and(businessNameContains(searchDto.getBusinessName()));
-        builder.and(ownerContains(searchDto.getOwner()));
-        builder.and(orderDateBetween(searchDto.getCreatedFrom(), searchDto.getCreatedTo()));
-        builder.and(BusinessTypeEq(searchDto.getBusinessType()));
-
-        // 실제 조화
-        List<SellerApplicationResponseDto> applications = queryFactory
-                .select(Projections.constructor(SellerApplicationResponseDto.class,
-                        sellerApplication.id,
-                        sellerApplication.sellerId,
-                        sellerApplication.registrationNumber,
-                        sellerApplication.businessName,
-                        sellerApplication.owner,
-                        sellerApplication.businessType,
-                        sellerApplication.address,
-                        sellerApplication.contactNumber,
-                        sellerApplication.email,
-                        sellerApplication.status,
-                        sellerApplication.createdAt,
-                        sellerApplication.updatedAt
-                ))
-                .from(sellerApplication)
-                .where(builder)
+        List<SellerApplication> applications = queryFactory
+                .selectFrom(sellerApplication)
+                .where(filters)
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
-        // 전체 카운트
+
         Long total = queryFactory
                 .select(sellerApplication.count())
                 .from(sellerApplication)
-                .where(builder)
+                .where(filters)
                 .fetchOne();
 
-        long totalCount = (total != null) ? total : 0;
-
-        return new PageImpl<>(applications, pageable, totalCount);
+        return new PageImpl<>(applications, pageable, total == null ? 0L : total);
     }
 
-    // 사업명 조회
-    private BooleanExpression businessNameContains(String name) {
-        return name != null ? sellerApplication.businessName.containsIgnoreCase(name) : null;
-    }
+    private BooleanBuilder buildFilters(SearchSellerApplicationsQuery query) {
+        BooleanBuilder filters = new BooleanBuilder();
 
-    // 사장 이름으로 조회
-    private BooleanExpression ownerContains(String name) {
-        return name != null ? sellerApplication.owner.containsIgnoreCase(name) : null;
-    }
-
-    // 기간 조회
-    private BooleanExpression orderDateBetween(LocalDateTime start, LocalDateTime end) {
-        if (start != null && end != null) {
-            return sellerApplication.createdAt.between(start, end);
-        } else if (start != null) {
-            return sellerApplication.createdAt.goe(start);
-        } else if (end != null) {
-            return sellerApplication.createdAt.lt(end);
-        } else {
-            return null;
+        if (query.id() != null) {
+            filters.and(sellerApplication.id.eq(query.id()));
+        }
+        if (query.sellerId() != null) {
+            filters.and(sellerApplication.sellerId.eq(query.sellerId()));
+        }
+        if (query.registrationNumber() != null) {
+            filters.and(sellerApplication.registrationNumber.eq(query.registrationNumber()));
+        }
+        if (query.businessName() != null) {
+            filters.and(sellerApplication.businessName.containsIgnoreCase(query.businessName()));
+        }
+        if (query.owner() != null) {
+            filters.and(sellerApplication.owner.containsIgnoreCase(query.owner()));
+        }
+        if (query.createdFrom() != null && query.createdTo() != null) {
+            filters.and(sellerApplication.createdAt.between(query.createdFrom(), query.createdTo()));
+        } else if (query.createdFrom() != null) {
+            filters.and(sellerApplication.createdAt.goe(query.createdFrom()));
+        } else if (query.createdTo() != null) {
+            filters.and(sellerApplication.createdAt.lt(query.createdTo()));
         }
 
-    }
-
-    //신청 사업 타입별 조회
-    private BooleanExpression BusinessTypeEq(BusinessType type) {
-        return type != null ? sellerApplication.businessType.eq(type) : null;
+        return filters;
     }
 }

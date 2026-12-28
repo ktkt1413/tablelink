@@ -1,7 +1,7 @@
 package com.tablelink.backoffice.onboarding.dtos;
 
 
-import com.tablelink.backoffice.onboarding.application.SellerApplicationDetail;
+import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
 import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
 import com.tablelink.backoffice.common.enums.BusinessType;

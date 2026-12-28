@@ -1,11 +1,21 @@
 package com.tablelink.backoffice.onboarding.controller;
 
-import com.tablelink.backoffice.onboarding.application.GetSellerApplicationUseCase;
-import com.tablelink.backoffice.onboarding.application.SellerApplicationDetail;
+import com.tablelink.backoffice.onboarding.dtos.OnboardingAiReviewResponseDto;
+import com.tablelink.backoffice.onboarding.service.OnboardingService;
+import com.tablelink.backoffice.onboarding.application.port.in.ReviewSellerApplicationUseCase;
+import com.tablelink.backoffice.onboarding.application.result.SellerApplicationAiReview;
+import com.tablelink.backoffice.onboarding.application.port.in.ApproveSellerApplicationUseCase;
+import com.tablelink.backoffice.onboarding.application.port.in.RejectSellerApplicationUseCase;
+import com.tablelink.backoffice.onboarding.application.port.in.RequestSellerApplicationApprovalUseCase;
+import com.tablelink.backoffice.onboarding.application.port.in.SearchSellerApplicationsUseCase;
+import com.tablelink.backoffice.onboarding.application.port.in.UpdateSellerApplicationUseCase;
+import com.tablelink.backoffice.onboarding.application.port.in.DeleteSellerApplicationUseCase;
+import com.tablelink.backoffice.onboarding.application.port.in.CreateSellerApplicationUseCase;
+import com.tablelink.backoffice.onboarding.application.port.in.GetSellerApplicationUseCase;
+import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
 import com.tablelink.backoffice.onboarding.dtos.SellerApplicationRequestDto;
 import com.tablelink.backoffice.onboarding.dtos.SellerApplicationResponseDto;
 import com.tablelink.backoffice.onboarding.dtos.SellerApplicationSearchDto;
-import com.tablelink.backoffice.onboarding.service.OnboardingService;
 import com.tablelink.backoffice.common.response.ApiResponse;
 import com.tablelink.backoffice.common.security.Action;
 import com.tablelink.backoffice.user.annotation.Authorize;
@@ -36,6 +46,14 @@ public class OnboardingController {
 
     private final OnboardingService service;
     private final GetSellerApplicationUseCase getSellerApplicationUseCase;
+    private final CreateSellerApplicationUseCase createSellerApplicationUseCase;
+    private final DeleteSellerApplicationUseCase deleteSellerApplicationUseCase;
+    private final UpdateSellerApplicationUseCase updateSellerApplicationUseCase;
+    private final SearchSellerApplicationsUseCase searchSellerApplicationsUseCase;
+    private final RequestSellerApplicationApprovalUseCase requestSellerApplicationApprovalUseCase;
+    private final RejectSellerApplicationUseCase rejectSellerApplicationUseCase;
+    private final ApproveSellerApplicationUseCase approveSellerApplicationUseCase;
+    private final ReviewSellerApplicationUseCase reviewSellerApplicationUseCase;
 
     // 단건 조회
     @Operation(summary = "입점 신청서 단건 조회", description = "신청서 ID로 입점 신청서 상세 정보를 조회합니다.")
@@ -55,8 +73,11 @@ public class OnboardingController {
     public ResponseEntity<ApiResponse<Page<SellerApplicationResponseDto>>> searchApplication(@RequestBody SellerApplicationSearchDto searchDto,
                                                                                              @Parameter(hidden = true) @PassportHolder Passport passport,
                                                                                              Pageable pageable) {
-        Page<SellerApplicationResponseDto> pageDto = service.getApplications(searchDto, pageable);
-        return ApiResponse.success(HttpStatus.OK, "신청서 조회 성공", pageDto);
+        Page<SellerApplicationResponseDto> response = searchSellerApplicationsUseCase
+                .search(searchDto.toQuery(), pageable)
+                .map(SellerApplicationResponseDto::fromDetail);
+
+        return ApiResponse.success(HttpStatus.OK, "신청서 조회 성공", response);
     }
 
     // 신청서 생성
@@ -65,8 +86,14 @@ public class OnboardingController {
     @PostMapping
     public ResponseEntity<ApiResponse<SellerApplicationResponseDto>> createApplication(@Valid @RequestBody SellerApplicationRequestDto dto,
                                                                                        @Parameter(hidden = true) @PassportHolder Passport passport) {
-        SellerApplicationResponseDto responseDto = service.createApplication(dto, passport.userId());
-        return ApiResponse.success(HttpStatus.OK, "신청서 생성 성공", responseDto);
+        SellerApplicationDetail detail =
+                createSellerApplicationUseCase.create(dto.toCommand(passport.userId()));
+
+        return ApiResponse.success(
+                HttpStatus.OK,
+                "신청서 생성 성공",
+                SellerApplicationResponseDto.fromDetail(detail)
+        );
     }
 
     // 신청서 수정
@@ -77,10 +104,12 @@ public class OnboardingController {
                                                                                        @Valid @RequestBody SellerApplicationRequestDto dto,
                                                                                        @Parameter(hidden = true) @PassportHolder Passport passport
     ) {
-        SellerApplicationResponseDto responseDto = service.updateApplication(id, dto);
-        return ApiResponse.success(HttpStatus.OK, "신청서 수정 성공", responseDto);
+        SellerApplicationDetail detail =
+                updateSellerApplicationUseCase.update(dto.toUpdateCommand(id));
+        return ApiResponse.success(HttpStatus.OK,
+                "신청서 수정 성공",
+                SellerApplicationResponseDto.fromDetail(detail));
     }
-
     // 신청서 삭제
     @Operation(summary = "입점 신청서 삭제", description = "신청서 ID로 입점 신청서를 삭제 처리합니다.")
     @Authorize(checkOwner = true, action = Action.DELETE, resourceId = "id")
@@ -88,7 +117,7 @@ public class OnboardingController {
     public ResponseEntity<ApiResponse<SellerApplicationResponseDto>> deleteApplication(@PathVariable Long id,
                                                                                        @Parameter(hidden = true) @PassportHolder Passport passport
     ) {
-        service.deleteApplication(id);
+        deleteSellerApplicationUseCase.deleteById(id);
         return ApiResponse.success(HttpStatus.OK, "신청서 삭제 성공", null);
     }
 
@@ -96,32 +125,63 @@ public class OnboardingController {
     @Operation(summary = "입점 신청서 승인 요청", description = "작성된 신청서를 승인 요청 상태로 전환합니다.")
     @Authorize(checkOwner = true, action = Action.UPDATE, resourceId = "id")
     @PostMapping("/{id}/register")
-    public ResponseEntity<ApiResponse<Void>> requestApproval(@PathVariable Long id,
-                                                               @Parameter(hidden = true) @PassportHolder Passport passport
+    public ResponseEntity<ApiResponse<Void>> requestApproval(
+            @PathVariable Long id,
+            @Parameter(hidden = true) @PassportHolder Passport passport
     ) {
-        service.requestApproval(id, passport.userId());
+        requestSellerApplicationApprovalUseCase.requestApproval(id, passport.userId());
         return ApiResponse.success(HttpStatus.OK, "신청 완료", null);
     }
 
-    // 신청서 승인
     @Operation(summary = "입점 신청서 승인", description = "관리자가 입점 신청서를 승인합니다.")
     @Authorize(action = Action.APPROVE, resourceId = "id")
     @PostMapping("/{id}/approve")
-    public ResponseEntity<ApiResponse<SellerApplicationResponseDto>> approve(@PathVariable Long id,
-                                                                             @Parameter(hidden = true) @PassportHolder Passport passport
+    public ResponseEntity<ApiResponse<SellerApplicationResponseDto>> approve(
+            @PathVariable Long id,
+            @Parameter(hidden = true) @PassportHolder Passport passport
     ) {
-        SellerApplicationResponseDto dto = service.approveApplication(id, passport.userId(), passport.role());
-        return ApiResponse.success(HttpStatus.OK, "승인 완료", dto);
+        SellerApplicationDetail approved =
+                approveSellerApplicationUseCase.approve(id, passport.userId());
+
+        return ApiResponse.success(
+                HttpStatus.OK,
+                "승인 완료",
+                SellerApplicationResponseDto.fromDetail(approved)
+        );
     }
 
     // 신청서 거절
     @Operation(summary = "입점 신청서 거절", description = "관리자가 입점 신청서를 거절합니다.")
     @Authorize(action = Action.REJECT, resourceId = "id")
     @PostMapping("/{id}/reject")
-    public ResponseEntity<ApiResponse<SellerApplicationResponseDto>> reject(@PathVariable Long id,
-                                                                            @Parameter(hidden = true) @PassportHolder Passport passport
+    public ResponseEntity<ApiResponse<SellerApplicationResponseDto>> reject(
+            @PathVariable Long id,
+            @Parameter(hidden = true) @PassportHolder Passport passport
     ) {
-        SellerApplicationResponseDto dto = service.rejectApplication(id, passport.userId());
-        return ApiResponse.success(HttpStatus.OK, "거절 완료", dto);
+        SellerApplicationDetail rejected =
+                rejectSellerApplicationUseCase.reject(id, passport.userId());
+
+        return ApiResponse.success(
+                HttpStatus.OK,
+                "거절 완료",
+                SellerApplicationResponseDto.fromDetail(rejected)
+        );
+    }
+    // AI 리뷰
+    @Operation(summary = "입점 신청서 AI 검토", description = "입점 신청서 내용을 AI로 검토하고 결과를 반환합니다.")
+    @Authorize(action = Action.READ, resourceId = "applicationId")
+    @PostMapping("/{applicationId}/ai-review")
+    public ResponseEntity<OnboardingAiReviewResponseDto> reviewApplication(
+            @PathVariable Long applicationId
+    ) {
+        SellerApplicationAiReview review =
+                reviewSellerApplicationUseCase.reviewApplication(applicationId);
+
+        return ResponseEntity.ok(OnboardingAiReviewResponseDto.builder()
+                .applicationId(review.applicationId())
+                .summary(review.summary())
+                .approvalReasons(review.approvalReasons())
+                .rejectionReasons(review.rejectionReasons())
+                .build());
     }
 }

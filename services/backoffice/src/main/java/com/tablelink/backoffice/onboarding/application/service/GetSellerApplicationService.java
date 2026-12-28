@@ -1,8 +1,10 @@
-package com.tablelink.backoffice.onboarding.application;
+package com.tablelink.backoffice.onboarding.application.service;
 
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
+import com.tablelink.backoffice.onboarding.application.port.in.GetSellerApplicationUseCase;
 import com.tablelink.backoffice.onboarding.application.port.out.LoadSellerApplicationPort;
+import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

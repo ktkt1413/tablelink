@@ -1,7 +1,5 @@
 package com.tablelink.backoffice.onboarding.entity;
 
-
-import com.tablelink.backoffice.onboarding.dtos.SellerApplicationRequestDto;
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
 import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.exception.BusinessException;
@@ -62,36 +60,6 @@ public class SellerApplication {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    //생성
-
-    public static SellerApplication createApplication(SellerApplicationRequestDto dto, Long userId) {
-        Long sellerIdToUse = (dto.getSellerId() != null) ? dto.getSellerId() : userId;
-
-        return SellerApplication.builder()
-                .sellerId(sellerIdToUse)
-                .registrationNumber(dto.getRegistrationNumber())
-                .businessName(dto.getBusinessName())
-                .owner(dto.getOwner())
-                .businessType(dto.getBusinessType())
-                .address(dto.getAddress())
-                .contactNumber(dto.getContactNumber())
-                .email(dto.getEmail())
-                .status(SellerApplicationStatus.PENDING)
-                .createdAt(LocalDateTime.now())
-                .build();
-    }
-
-    //수정
-    public void updateApplication(SellerApplicationRequestDto dto) {
-        this.registrationNumber = dto.getRegistrationNumber();
-        this.businessName = dto.getBusinessName();
-        this.owner = dto.getOwner();
-        this.businessType = dto.getBusinessType();
-        this.address = dto.getAddress();
-        this.contactNumber = dto.getContactNumber();
-        this.email = dto.getEmail();
-        this.updatedAt = LocalDateTime.now();
-    }
 
     // 신청서 승인 처리 시작
     public void startApproval() {

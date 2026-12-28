@@ -1,7 +1,8 @@
 package com.tablelink.backoffice.onboarding.dtos;
 
 
-import com.tablelink.backoffice.common.enums.BusinessType;
+import com.tablelink.backoffice.onboarding.application.command.CreateSellerApplicationCommand;
+import com.tablelink.backoffice.onboarding.application.command.UpdateSellerApplicationCommand;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotBlank;
@@ -24,10 +25,6 @@ public class SellerApplicationRequestDto {
 
     private Long sellerId;
 
-    @NotNull(message = "업종은 필수입니다.")
-    @Enumerated(EnumType.STRING)
-    private BusinessType businessType;
-
     @NotBlank(message = "주소는 필수입니다.")
     private String address;
 
@@ -36,5 +33,24 @@ public class SellerApplicationRequestDto {
 
     @NotBlank(message = "이메일은 필수입니다.")
     private String email;
+
+    public CreateSellerApplicationCommand toCommand(Long userId) {
+        return new CreateSellerApplicationCommand(
+                userId,
+                sellerId,
+                registrationNumber,
+                businessName,
+                owner,
+                address,
+                contactNumber,
+                email
+        );
+    }
+
+    public UpdateSellerApplicationCommand toUpdateCommand(Long id) {
+        return new UpdateSellerApplicationCommand(
+                id, registrationNumber, businessName, owner, address, contactNumber, email
+        );
+    }
 
 }
