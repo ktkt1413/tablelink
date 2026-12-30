@@ -32,7 +32,7 @@ class RequestSellerApplicationApprovalServiceTest {
         // Given — 저장 포트가 승인 요청 상태로 바뀐 42번 신청서를 반환한다.
         SellerApplicationDetail saved = new SellerApplicationDetail(
                 42L, 20L, 1234567890L, "테스트 식당", "대표자",
-                "RESTAURANT", "서울", "02-123-4567", "owner@example.com",
+                "서울", "02-123-4567", "owner@example.com",
                 "APPROVAL_REQUESTED", LocalDateTime.of(2026, 1, 1, 12, 0), null
         );
         when(approvalPort.markActiveApplicationAsApprovalRequested(42L))

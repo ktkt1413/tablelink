@@ -1,6 +1,5 @@
 package com.tablelink.backoffice.onboarding.infrastructure.persistence;
 
-import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
 import com.tablelink.backoffice.onboarding.application.port.out.SellerApplicationApprovalPort;
@@ -22,13 +21,6 @@ public class SellerApplicationApprovalAdapter implements SellerApplicationApprov
     public Optional<SellerApplicationDetail> startApproval(Long id) {
         return repository.findByIdAndDeletedAtIsNull(id)
                 .map(application -> {
-                    if (application.getBusinessType() != BusinessType.RESTAURANT) {
-                        throw new BusinessException(
-                                ErrorCode.INVALID_APPLICATION_STATUS,
-                                "음식점 신청서만 승인할 수 있습니다."
-                        );
-                    }
-
                     application.startApproval();
                     repository.saveAndFlush(application);
                     return SellerApplicationDetailMapper.toDetail(application);

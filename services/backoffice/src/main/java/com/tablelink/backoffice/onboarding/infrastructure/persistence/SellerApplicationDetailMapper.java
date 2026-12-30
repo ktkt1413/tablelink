@@ -15,7 +15,6 @@ final class SellerApplicationDetailMapper {
                 application.getRegistrationNumber(),
                 application.getBusinessName(),
                 application.getOwner(),
-                enumName(application.getBusinessType()),
                 application.getAddress(),
                 application.getContactNumber(),
                 application.getEmail(),

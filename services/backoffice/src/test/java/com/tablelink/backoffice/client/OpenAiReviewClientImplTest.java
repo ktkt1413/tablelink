@@ -2,7 +2,6 @@ package com.tablelink.backoffice.client;
 
 import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
-import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -32,7 +31,6 @@ class OpenAiReviewClientImplTest {
                 .registrationNumber(1234567890L)
                 .businessName("강남 한식당")
                 .owner("홍길동")
-                .businessType(BusinessType.RESTAURANT)
                 .address("서울 강남구")
                 .contactNumber("010-1234-5678")
                 .email("owner@example.com")

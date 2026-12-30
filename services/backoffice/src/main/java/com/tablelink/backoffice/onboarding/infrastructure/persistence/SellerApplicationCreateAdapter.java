@@ -1,6 +1,5 @@
 package com.tablelink.backoffice.onboarding.infrastructure.persistence;
 
-import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
 import com.tablelink.backoffice.onboarding.application.port.out.CreateSellerApplicationPort;
@@ -25,7 +24,6 @@ public class SellerApplicationCreateAdapter implements CreateSellerApplicationPo
                 .address(application.address())
                 .contactNumber(application.contactNumber())
                 .email(application.email())
-                .businessType(BusinessType.RESTAURANT)
                 .status(SellerApplicationStatus.PENDING)
                 .createdAt(application.createdAt())
                 .build();

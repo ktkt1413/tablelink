@@ -35,7 +35,7 @@ class UpdateSellerApplicationServiceTest {
         // Given — 저장 Port가 42번 신청서의 수정 결과를 반환한다.
         SellerApplicationDetail expected = new SellerApplicationDetail(
                 42L, 10L, 1234567890L, "수정한 식당", "대표자",
-                "RESTAURANT", "서울", "02-123-4567", "owner@example.com",
+                "서울", "02-123-4567", "owner@example.com",
                 "PENDING", LocalDateTime.of(2026, 1, 1, 12, 0),
                 LocalDateTime.of(2026, 1, 2, 12, 0)
         );

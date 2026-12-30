@@ -38,7 +38,7 @@ class CreateSellerApplicationServiceTest {
 
         SellerApplicationDetail savedDetail = new SellerApplicationDetail(
                 42L, expectedSellerId, 1234567890L, "테스트 식당", "대표자",
-                "RESTAURANT", "서울", "02-123-4567", "owner@example.com",
+                "서울", "02-123-4567", "owner@example.com",
                 "PENDING", LocalDateTime.of(2026, 1, 1, 12, 0), null
         );
         when(port.insert(any(NewApplication.class))).thenReturn(savedDetail);

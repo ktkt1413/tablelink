@@ -2,7 +2,6 @@ package com.tablelink.backoffice.onboarding.application.service;
 
 import com.tablelink.backoffice.client.RestaurantClient;
 import com.tablelink.backoffice.client.dtos.RestaurantRequestDto;
-import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
@@ -150,7 +149,6 @@ class ApproveSellerApplicationFlowTest {
         SellerApplication application = SellerApplication.builder()
                 .id(42L)
                 .sellerId(20L)
-                .businessType(BusinessType.RESTAURANT)
                 .businessName("테스트 식당")
                 .owner("대표자")
                 .address("서울")
