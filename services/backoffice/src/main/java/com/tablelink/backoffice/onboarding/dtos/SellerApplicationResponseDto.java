@@ -4,11 +4,8 @@ package com.tablelink.backoffice.onboarding.dtos;
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
 import com.tablelink.backoffice.onboarding.entity.SellerApplication;
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
-import com.tablelink.backoffice.common.enums.BusinessType;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -26,9 +23,6 @@ public class SellerApplicationResponseDto {
     private Long registrationNumber;
     private String businessName;
     private String owner;
-
-    @Enumerated(EnumType.STRING)
-    private BusinessType businessType;
 
     private String address;
     private String contactNumber;
@@ -48,7 +42,6 @@ public class SellerApplicationResponseDto {
                 .registrationNumber(sellerApplication.getRegistrationNumber())
                 .businessName(sellerApplication.getBusinessName())
                 .owner(sellerApplication.getOwner())
-                .businessType(sellerApplication.getBusinessType())
                 .address(sellerApplication.getAddress())
                 .contactNumber(sellerApplication.getContactNumber())
                 .email(sellerApplication.getEmail())
@@ -64,8 +57,6 @@ public class SellerApplicationResponseDto {
                 .registrationNumber(detail.registrationNumber())
                 .businessName(detail.businessName())
                 .owner(detail.owner())
-                .businessType(detail.businessType() == null
-                        ? null : BusinessType.valueOf(detail.businessType()))
                 .address(detail.address())
                 .contactNumber(detail.contactNumber())
                 .email(detail.email())

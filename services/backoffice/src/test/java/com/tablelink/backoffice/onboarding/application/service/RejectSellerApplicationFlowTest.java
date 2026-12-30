@@ -1,6 +1,5 @@
 package com.tablelink.backoffice.onboarding.application.service;
 
-import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
@@ -140,7 +139,6 @@ class RejectSellerApplicationFlowTest {
     private SellerApplication givenApplication(SellerApplicationStatus status) {
         SellerApplication application = SellerApplication.builder()
                 .id(42L)
-                .businessType(BusinessType.RESTAURANT)
                 .owner("대표자")
                 .status(status)
                 .build();

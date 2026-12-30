@@ -1,7 +1,6 @@
 package com.tablelink.backoffice.onboarding.controller;
 
 import com.tablelink.backoffice.onboarding.dtos.OnboardingAiReviewResponseDto;
-import com.tablelink.backoffice.onboarding.service.OnboardingService;
 import com.tablelink.backoffice.onboarding.application.port.in.ReviewSellerApplicationUseCase;
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationAiReview;
 import com.tablelink.backoffice.onboarding.application.port.in.ApproveSellerApplicationUseCase;
@@ -44,7 +43,6 @@ import org.springframework.web.bind.annotation.*;
 })
 public class OnboardingController {
 
-    private final OnboardingService service;
     private final GetSellerApplicationUseCase getSellerApplicationUseCase;
     private final CreateSellerApplicationUseCase createSellerApplicationUseCase;
     private final DeleteSellerApplicationUseCase deleteSellerApplicationUseCase;

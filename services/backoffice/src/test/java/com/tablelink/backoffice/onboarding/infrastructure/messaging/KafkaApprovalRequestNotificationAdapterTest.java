@@ -24,7 +24,7 @@ class KafkaApprovalRequestNotificationAdapterTest {
                 new KafkaApprovalRequestNotificationAdapter(publisher);
         SellerApplicationDetail application = new SellerApplicationDetail(
                 42L, 20L, null, "테스트 식당", "대표자",
-                "RESTAURANT", null, null, null, "APPROVAL_REQUESTED", null, null
+                null, null, null, "APPROVAL_REQUESTED", null, null
         );
         TransactionSynchronizationManager.initSynchronization();
 

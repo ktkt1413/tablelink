@@ -1,7 +1,6 @@
 package com.tablelink.backoffice.onboarding.entity;
 
 import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
-import com.tablelink.backoffice.common.enums.BusinessType;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -36,9 +35,6 @@ public class SellerApplication {
     private String businessName;
 
     private String owner;
-
-    @Enumerated(EnumType.STRING)
-    private BusinessType businessType;
 
     private String address;
 

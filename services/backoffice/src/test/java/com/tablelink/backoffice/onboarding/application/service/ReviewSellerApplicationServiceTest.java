@@ -117,8 +117,12 @@ class ReviewSellerApplicationServiceTest {
     }
 
     private SellerApplication givenActiveApplication() {
-        SellerApplication application = SellerApplication.builder().id(42L).build();
-        when(repository.findByIdAndDeletedAtIsNull(42L)).thenReturn(Optional.of(application));
+        SellerApplication application = SellerApplication.builder()
+                .id(42L)
+                .build();
+
+        when(repository.findByIdAndDeletedAtIsNull(42L))
+                .thenReturn(Optional.of(application));
         return application;
     }
 }

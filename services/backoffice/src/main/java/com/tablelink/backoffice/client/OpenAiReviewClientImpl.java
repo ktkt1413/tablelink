@@ -93,14 +93,13 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
 
     private String createUserPrompt(SellerApplication sellerApplication) {
         return """
-                다음 신청서를 검토 보조 관점에서 분석하세요.
+                다음 음식점 입점 신청서를 검토 보조 관점에서 분석하세요.
 
                 신청서 ID: %d
                 판매자 ID: %s
                 사업자 등록번호: %s
                 사업장명: %s
                 대표자명: %s
-                사업 유형: %s
                 주소: %s
                 연락처: %s
                 이메일: %s
@@ -111,7 +110,6 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
                 valueOf(sellerApplication.getRegistrationNumber()),
                 valueOf(sellerApplication.getBusinessName()),
                 valueOf(sellerApplication.getOwner()),
-                valueOf(sellerApplication.getBusinessType()),
                 valueOf(sellerApplication.getAddress()),
                 valueOf(sellerApplication.getContactNumber()),
                 valueOf(sellerApplication.getEmail()),
@@ -196,10 +194,9 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
     }
 
     private String createFallbackSummary(SellerApplication sellerApplication) {
-        return "%s 소재의 %s 등록 신청입니다. 사업장명은 %s이며, 입력된 신청 정보를 기준으로 관리자 검토가 필요합니다."
+        return "%s 소재의 음식점 등록 신청입니다. 사업장명은 %s이며, 입력된 신청 정보를 기준으로 관리자 검토가 필요합니다."
                 .formatted(
                         valueOf(sellerApplication.getAddress()),
-                        valueOf(sellerApplication.getBusinessType()),
                         valueOf(sellerApplication.getBusinessName())
                 );
     }
@@ -213,9 +210,7 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
         if (hasText(sellerApplication.getOwner())) {
             reasons.add("대표자명이 입력되어 신청 주체를 검토할 수 있습니다.");
         }
-        if (sellerApplication.getBusinessType() != null) {
-            reasons.add("사업 유형이 입력되어 등록 대상 서비스를 분류할 수 있습니다.");
-        }
+
         if (sellerApplication.getRegistrationNumber() != null) {
             reasons.add("사업자 등록번호가 입력되어 사업자 정보 확인을 진행할 수 있습니다.");
         }
@@ -241,9 +236,7 @@ public class OpenAiReviewClientImpl implements OpenAiReviewClient {
         if (!hasText(sellerApplication.getOwner())) {
             reasons.add("대표자명 정보 확인이 필요합니다.");
         }
-        if (sellerApplication.getBusinessType() == null) {
-            reasons.add("사업 유형 정보 확인이 필요합니다.");
-        }
+
         if (!hasText(sellerApplication.getAddress())) {
             reasons.add("주소 정보 확인이 필요합니다.");
         }

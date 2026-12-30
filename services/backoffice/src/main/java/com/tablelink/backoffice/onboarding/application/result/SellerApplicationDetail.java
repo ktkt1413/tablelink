@@ -8,7 +8,6 @@ public record SellerApplicationDetail (
         Long registrationNumber,
         String businessName,
         String owner,
-        String businessType,
         String address,
         String contactNumber,
         String email,

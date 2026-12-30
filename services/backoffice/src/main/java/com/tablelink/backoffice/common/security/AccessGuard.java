@@ -14,7 +14,7 @@ import java.util.Optional;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class AccessGuard {
 
-    public static void requiredPermission(Action action, Long userId, UserRole role, Optional<ResourceScope> scope) {
+    public static void requiredPermission(Action action, Long userId, UserRole role, Optional<SellerOwnershipScope> scope) {
         if (userId == null || role == null) {
             log.warn("[ACCESS DENIED] userId={}, role={}, action={}, reason={}", userId, role, action, "인증 정보 없음");
             throw new BusinessException(ErrorCode.ACCESS_DENIED, "인증정보가 없습니다.");
@@ -38,12 +38,12 @@ public class AccessGuard {
     }
 
     // SELLER 권한 검증
-    private static void checkSeller(Action action, Long userId, Optional<ResourceScope> scopeOpt) {
+    private static void checkSeller(Action action, Long userId, Optional<SellerOwnershipScope> scopeOpt) {
         if (action == Action.CREATE) {
             // CREATE일 때는 신규 리소스라 scope 필요 없음
             return;
         }
-        ResourceScope scope = scopeOpt.orElseThrow(() ->
+        SellerOwnershipScope scope = scopeOpt.orElseThrow(() ->
                 new BusinessException(ErrorCode.INVALID_INPUT, "판매자 리소스 스코프가 필요합니다.")
         );
 
