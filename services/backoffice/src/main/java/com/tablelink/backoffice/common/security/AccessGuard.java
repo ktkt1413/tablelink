@@ -39,8 +39,7 @@ public class AccessGuard {
 
     // SELLER 권한 검증
     private static void checkSeller(Action action, Long userId, Optional<SellerOwnershipScope> scopeOpt) {
-        if (action == Action.CREATE) {
-            // CREATE일 때는 신규 리소스라 scope 필요 없음
+        if (action == Action.CREATE || action == Action.LIST) {
             return;
         }
         SellerOwnershipScope scope = scopeOpt.orElseThrow(() ->

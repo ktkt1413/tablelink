@@ -1,10 +1,9 @@
 package com.tablelink.backoffice.onboarding.application.port.out;
 
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationAiReview;
-
-import java.util.Optional;
+import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
 
 public interface SellerApplicationAiReviewPort {
 
-    Optional<SellerApplicationAiReview> reviewActiveApplication(Long applicationId);
+    SellerApplicationAiReview review(SellerApplicationDetail application);
 }

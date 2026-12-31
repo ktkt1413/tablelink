@@ -59,6 +59,7 @@ dependencies {
     // Test
     testImplementation libs.spring.test
     testImplementation libs.kafka.test
+    testImplementation libs.archunit
     testRuntimeOnly libs.junit.launcher
     testRuntimeOnly libs.hsqldb
 }

@@ -1,8 +1,9 @@
 package com.tablelink.backoffice.onboarding.application.command;
 
+import com.tablelink.backoffice.onboarding.application.access.SellerAccess;
 
 public record CreateSellerApplicationCommand(
-        Long userId,
+        SellerAccess access,
         Long sellerId,
         Long registrationNumber,
         String businessName,

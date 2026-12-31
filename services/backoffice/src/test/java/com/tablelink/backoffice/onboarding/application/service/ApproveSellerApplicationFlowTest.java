@@ -1,8 +1,8 @@
 package com.tablelink.backoffice.onboarding.application.service;
 
-import com.tablelink.backoffice.client.RestaurantClient;
-import com.tablelink.backoffice.client.dtos.RestaurantRequestDto;
-import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
+import com.tablelink.backoffice.onboarding.infrastructure.client.restaurant.RestaurantClient;
+import com.tablelink.backoffice.onboarding.infrastructure.client.restaurant.dtos.RestaurantRequestDto;
+import com.tablelink.backoffice.onboarding.domain.model.SellerApplicationStatus;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
 import com.tablelink.backoffice.kafka.producer.KafkaMessagePublisher;
@@ -10,11 +10,11 @@ import com.tablelink.backoffice.kafka.producer.dtos.ServiceRegisterRequestDto;
 import com.tablelink.backoffice.kafka.producer.enums.ServiceType;
 import com.tablelink.backoffice.kafka.producer.enums.Status;
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
-import com.tablelink.backoffice.onboarding.entity.SellerApplication;
-import com.tablelink.backoffice.onboarding.infrastructure.client.FeignRestaurantRegistrationAdapter;
-import com.tablelink.backoffice.onboarding.infrastructure.messaging.KafkaApprovalResultNotificationAdapter;
+import com.tablelink.backoffice.onboarding.infrastructure.persistence.entity.SellerApplicationJpaEntity;
+import com.tablelink.backoffice.onboarding.infrastructure.client.restaurant.FeignRestaurantRegistrationAdapter;
+import com.tablelink.backoffice.onboarding.infrastructure.messaging.kafka.KafkaApprovalResultNotificationAdapter;
 import com.tablelink.backoffice.onboarding.infrastructure.persistence.SellerApplicationApprovalAdapter;
-import com.tablelink.backoffice.onboarding.repository.SellerApplicationRepository;
+import com.tablelink.backoffice.onboarding.infrastructure.persistence.repository.SellerApplicationRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,7 +64,7 @@ class ApproveSellerApplicationFlowTest {
     @Test
     void approvesAndPublishesAfterCommit() {
         // Given — 42번 음식점 신청서가 승인 요청 상태다.
-        SellerApplication application = givenApplication(SellerApplicationStatus.APPROVAL_REQUESTED);
+        SellerApplicationJpaEntity application = givenApplication(SellerApplicationStatus.APPROVAL_REQUESTED);
         expectApprovingWhenFlushed(application);
 
         // When — 10번 관리자가 승인한다.
@@ -95,7 +95,7 @@ class ApproveSellerApplicationFlowTest {
     @Test
     void savesFailedStatusWhenRestaurantRegistrationFails() {
         // Given — 승인 요청 상태이며 Feign 호출이 실패한다.
-        SellerApplication application = givenApplication(SellerApplicationStatus.APPROVAL_REQUESTED);
+        SellerApplicationJpaEntity application = givenApplication(SellerApplicationStatus.APPROVAL_REQUESTED);
         expectApprovingWhenFlushed(application);
 
         doAnswer(invocation -> {
@@ -104,7 +104,7 @@ class ApproveSellerApplicationFlowTest {
         }).when(restaurantClient).registerRestaurant(any(RestaurantRequestDto.class));
 
         doAnswer(invocation -> {
-            SellerApplication saved = invocation.getArgument(0);
+            SellerApplicationJpaEntity saved = invocation.getArgument(0);
             assertEquals(SellerApplicationStatus.APPROVAL_FAILED, saved.getStatus());
             return saved;
         }).when(repository).save(application);
@@ -129,7 +129,7 @@ class ApproveSellerApplicationFlowTest {
     @Test
     void rejectsInvalidStateBeforeCallingRestaurantService() {
         // Given — 신청서가 PENDING 상태다.
-        SellerApplication application = givenApplication(SellerApplicationStatus.PENDING);
+        SellerApplicationJpaEntity application = givenApplication(SellerApplicationStatus.PENDING);
 
         // When — 승인 처리를 시도한다.
         BusinessException exception = assertThrows(
@@ -139,14 +139,14 @@ class ApproveSellerApplicationFlowTest {
         // Then — 상태가 유지되고 저장, 외부 호출, 알림 예약이 발생하지 않는다.
         assertEquals(ErrorCode.INVALID_APPLICATION_STATUS, exception.getErrorCode());
         assertEquals(SellerApplicationStatus.PENDING, application.getStatus());
-        verify(repository, never()).saveAndFlush(any(SellerApplication.class));
-        verify(repository, never()).save(any(SellerApplication.class));
+        verify(repository, never()).saveAndFlush(any(SellerApplicationJpaEntity.class));
+        verify(repository, never()).save(any(SellerApplicationJpaEntity.class));
         assertTrue(TransactionSynchronizationManager.getSynchronizations().isEmpty());
         verifyNoInteractions(restaurantClient, publisher);
     }
 
-    private SellerApplication givenApplication(SellerApplicationStatus status) {
-        SellerApplication application = SellerApplication.builder()
+    private SellerApplicationJpaEntity givenApplication(SellerApplicationStatus status) {
+        SellerApplicationJpaEntity application = SellerApplicationJpaEntity.builder()
                 .id(42L)
                 .sellerId(20L)
                 .businessName("테스트 식당")
@@ -159,9 +159,9 @@ class ApproveSellerApplicationFlowTest {
         return application;
     }
 
-    private void expectApprovingWhenFlushed(SellerApplication application) {
+    private void expectApprovingWhenFlushed(SellerApplicationJpaEntity application) {
         doAnswer(invocation -> {
-            SellerApplication flushed = invocation.getArgument(0);
+            SellerApplicationJpaEntity flushed = invocation.getArgument(0);
             assertEquals(SellerApplicationStatus.APPROVING, flushed.getStatus());
             return flushed;
         }).when(repository).saveAndFlush(application);

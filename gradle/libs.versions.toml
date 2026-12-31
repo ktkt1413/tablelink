@@ -8,7 +8,7 @@ querydsl = "5.6.1"
 springDotenv = "3.0.0"
 redisson = "3.24.2"
 awsSdk = "2.20.160"
-
+archunit = "1.4.1"
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
@@ -63,6 +63,8 @@ dotenv = { module = "me.paulschwarz:spring-dotenv", version.ref = "springDotenv"
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
 junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 
+# archunit
+archunit = { module = "com.tngtech.archunit:archunit", version.ref = "archunit" }
 
 [bundles]
 aws = ["aws-s3", "aws-auth", "aws-core"]

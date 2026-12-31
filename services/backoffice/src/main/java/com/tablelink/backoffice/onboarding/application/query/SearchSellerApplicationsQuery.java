@@ -11,4 +11,17 @@ public record SearchSellerApplicationsQuery(
         LocalDateTime createdFrom,
         LocalDateTime createdTo
 ) {
+    public SearchSellerApplicationsQuery withSellerId(
+            Long scopedSellerId
+    ) {
+        return new SearchSellerApplicationsQuery(
+                id,
+                scopedSellerId,
+                registrationNumber,
+                businessName,
+                owner,
+                createdFrom,
+                createdTo
+        );
+    }
 }

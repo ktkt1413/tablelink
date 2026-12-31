@@ -1,10 +1,14 @@
 package com.tablelink.backoffice.onboarding.application.port.out;
 
+import com.tablelink.backoffice.onboarding.application.query.PageQuery;
 import com.tablelink.backoffice.onboarding.application.query.SearchSellerApplicationsQuery;
+import com.tablelink.backoffice.onboarding.application.result.PageResult;
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 public interface SearchSellerApplicationsPort {
-    Page<SellerApplicationDetail> search(SearchSellerApplicationsQuery query, Pageable pageable);
+
+    PageResult<SellerApplicationDetail> search(
+            SearchSellerApplicationsQuery query,
+            PageQuery pageQuery
+    );
 }

@@ -1,14 +1,15 @@
 package com.tablelink.backoffice.onboarding.application.port.out;
 
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
+import com.tablelink.backoffice.onboarding.domain.model.SellerApplication;
 
 import java.util.Optional;
 
 public interface SellerApplicationApprovalPort {
 
-    Optional<SellerApplicationDetail> startApproval(Long id);
+    Optional<SellerApplication> loadActiveById(Long id);
 
-    SellerApplicationDetail completeApproval(Long id);
+    SellerApplicationDetail save(SellerApplication application);
 
-    void failApproval(Long id);
+    SellerApplicationDetail saveAndFlush(SellerApplication application);
 }
