@@ -1,64 +1,122 @@
 package com.tablelink.backoffice.onboarding.application.service;
 
 import com.tablelink.backoffice.common.exception.BusinessException;
+import com.tablelink.backoffice.common.exception.ErrorCode;
 import com.tablelink.backoffice.onboarding.application.port.out.ApprovalRequestNotificationPort;
-import com.tablelink.backoffice.onboarding.application.port.out.RequestSellerApplicationApprovalPort;
+import com.tablelink.backoffice.onboarding.application.port.out.SellerApplicationApprovalPort;
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
+import com.tablelink.backoffice.onboarding.domain.model.SellerApplication;
+import com.tablelink.backoffice.onboarding.domain.model.SellerApplicationStatus;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
-import java.time.LocalDateTime;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class RequestSellerApplicationApprovalServiceTest {
 
-    private final RequestSellerApplicationApprovalPort approvalPort =
-            mock(RequestSellerApplicationApprovalPort.class);
+    private final SellerApplicationApprovalPort approvalPort =
+            mock(SellerApplicationApprovalPort.class);
+
     private final ApprovalRequestNotificationPort notificationPort =
             mock(ApprovalRequestNotificationPort.class);
-    private final RequestSellerApplicationApprovalService service =
-            new RequestSellerApplicationApprovalService(approvalPort, notificationPort);
 
-    // 검증 대상 — 상태 변경이 성공한 뒤 요청자 ID와 저장 결과로 알림을 예약한다.
+    private final RequestSellerApplicationApprovalService service =
+            new RequestSellerApplicationApprovalService(
+                    approvalPort,
+                    notificationPort
+            );
+
+    // 검증 대상 — 승인 요청 상태를 저장한 후 알림을 예약한다.
     @Test
-    void requestsNotificationAfterUpdatingApplication() {
-        // Given — 저장 포트가 승인 요청 상태로 바뀐 42번 신청서를 반환한다.
+    void requestsApprovalSuccessfully() {
+
+        // Given — 대기 상태의 신청서가 존재한다.
+        SellerApplication application = new SellerApplication(
+                42L,
+                SellerApplicationStatus.PENDING
+        );
+
+        SellerApplication requested = new SellerApplication(
+                42L,
+                SellerApplicationStatus.APPROVAL_REQUESTED
+        );
+
         SellerApplicationDetail saved = new SellerApplicationDetail(
                 42L, 20L, 1234567890L, "테스트 식당", "대표자",
                 "서울", "02-123-4567", "owner@example.com",
-                "APPROVAL_REQUESTED", LocalDateTime.of(2026, 1, 1, 12, 0), null
+                "APPROVAL_REQUESTED", null, null
         );
-        when(approvalPort.markActiveApplicationAsApprovalRequested(42L))
-                .thenReturn(Optional.of(saved));
 
-        // When — 10번 사용자가 42번 신청서의 승인을 요청한다.
+        when(approvalPort.loadActiveById(42L))
+                .thenReturn(Optional.of(application));
+
+        when(approvalPort.save(requested))
+                .thenReturn(saved);
+
+        // When — 10번 사용자가 승인 요청을 진행한다.
         service.requestApproval(42L, 10L);
 
-        // Then — 상태 변경 포트를 먼저 호출하고 그 결과를 알림 포트에 넘긴다.
+        // Then — 조회, 상태 저장, 알림 예약 순서로 실행된다.
         InOrder order = inOrder(approvalPort, notificationPort);
-        order.verify(approvalPort).markActiveApplicationAsApprovalRequested(42L);
+
+        order.verify(approvalPort).loadActiveById(42L);
+        order.verify(approvalPort).save(requested);
         order.verify(notificationPort).notifyAfterCommit(10L, saved);
     }
 
-    // 검증 대상 — 활성 신청서가 없으면 예외를 발생시키고 알림을 예약하지 않는다.
+    // 검증 대상 — 활성 신청서가 없으면 저장과 알림 예약을 생략한다.
     @Test
-    void skipsNotificationWhenActiveApplicationIsMissing() {
-        // Given — 저장 포트가 42번 활성 신청서를 찾지 못한다.
-        when(approvalPort.markActiveApplicationAsApprovalRequested(42L))
+    void failsWhenApplicationDoesNotExist() {
+
+        // Given — 활성 신청서가 없다.
+        when(approvalPort.loadActiveById(42L))
                 .thenReturn(Optional.empty());
 
-        // When / Then — 승인 요청을 실행하면 예외가 발생한다.
-        assertThrows(BusinessException.class, () -> service.requestApproval(42L, 10L));
+        // When — 승인 요청을 시도한다.
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> service.requestApproval(42L, 10L)
+        );
 
-        // Then — 상태 변경을 시도했으며 알림 포트를 호출하지 않았다.
-        verify(approvalPort).markActiveApplicationAsApprovalRequested(42L);
+        // Then — 신청서 없음 예외가 발생한다.
+        assertEquals(
+                ErrorCode.APPLICATION_NOT_FOUND,
+                exception.getErrorCode()
+        );
+
+        verify(approvalPort, never()).save(any());
+        verifyNoInteractions(notificationPort);
+    }
+
+    // 검증 대상 — 이미 승인된 신청서는 다시 승인 요청할 수 없다.
+    @Test
+    void failsWhenApplicationAlreadyApproved() {
+
+        // Given — 이미 승인 완료된 신청서다.
+        SellerApplication application = new SellerApplication(
+                42L,
+                SellerApplicationStatus.APPROVED
+        );
+
+        when(approvalPort.loadActiveById(42L))
+                .thenReturn(Optional.of(application));
+
+        // When — 승인 요청을 다시 시도한다.
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> service.requestApproval(42L, 10L)
+        );
+
+        // Then — 상태 오류가 발생하고 저장 및 알림을 진행하지 않는다.
+        assertEquals(
+                ErrorCode.INVALID_APPLICATION_STATUS,
+                exception.getErrorCode()
+        );
+
+        verify(approvalPort, never()).save(any());
         verifyNoInteractions(notificationPort);
     }
 }

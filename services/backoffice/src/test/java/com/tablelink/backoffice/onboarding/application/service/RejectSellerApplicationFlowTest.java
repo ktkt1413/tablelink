@@ -1,6 +1,6 @@
 package com.tablelink.backoffice.onboarding.application.service;
 
-import com.tablelink.backoffice.common.enums.SellerApplicationStatus;
+import com.tablelink.backoffice.onboarding.domain.model.SellerApplicationStatus;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
 import com.tablelink.backoffice.kafka.producer.KafkaMessagePublisher;
@@ -8,10 +8,10 @@ import com.tablelink.backoffice.kafka.producer.dtos.ServiceRegisterRequestDto;
 import com.tablelink.backoffice.kafka.producer.enums.ServiceType;
 import com.tablelink.backoffice.kafka.producer.enums.Status;
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
-import com.tablelink.backoffice.onboarding.entity.SellerApplication;
-import com.tablelink.backoffice.onboarding.infrastructure.messaging.KafkaApprovalResultNotificationAdapter;
-import com.tablelink.backoffice.onboarding.infrastructure.persistence.SellerApplicationRejectAdapter;
-import com.tablelink.backoffice.onboarding.repository.SellerApplicationRepository;
+import com.tablelink.backoffice.onboarding.infrastructure.persistence.entity.SellerApplicationJpaEntity;
+import com.tablelink.backoffice.onboarding.infrastructure.messaging.kafka.KafkaApprovalResultNotificationAdapter;
+import com.tablelink.backoffice.onboarding.infrastructure.persistence.SellerApplicationApprovalAdapter;
+import com.tablelink.backoffice.onboarding.infrastructure.persistence.repository.SellerApplicationRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,7 +40,7 @@ class RejectSellerApplicationFlowTest {
 
     private final RejectSellerApplicationService service =
             new RejectSellerApplicationService(
-                    new SellerApplicationRejectAdapter(repository),
+                    new SellerApplicationApprovalAdapter(repository),
                     new KafkaApprovalResultNotificationAdapter(publisher)
             );
 
@@ -58,7 +58,7 @@ class RejectSellerApplicationFlowTest {
     @Test
     void rejectsAndPublishesAfterCommit() {
         // Given — 42번 음식점 신청서가 승인 요청 상태다.
-        SellerApplication application = givenApplication(SellerApplicationStatus.APPROVAL_REQUESTED);
+        SellerApplicationJpaEntity application = givenApplication(SellerApplicationStatus.APPROVAL_REQUESTED);
 
         // When — 10번 사용자가 신청서를 거절한다.
         SellerApplicationDetail result = service.reject(42L, 10L);
@@ -85,7 +85,7 @@ class RejectSellerApplicationFlowTest {
     @Test
     void rejectsInvalidStateWithoutSavingOrSchedulingNotification() {
         // Given — 신청서가 아직 PENDING 상태다.
-        SellerApplication application = givenApplication(SellerApplicationStatus.PENDING);
+        SellerApplicationJpaEntity application = givenApplication(SellerApplicationStatus.PENDING);
 
         // When — 해당 신청서의 거절을 시도한다.
         BusinessException exception = assertThrows(
@@ -95,7 +95,7 @@ class RejectSellerApplicationFlowTest {
         // Then — 상태는 그대로이며 저장과 알림 예약이 발생하지 않는다.
         assertEquals(ErrorCode.INVALID_APPLICATION_STATUS, exception.getErrorCode());
         assertEquals(SellerApplicationStatus.PENDING, application.getStatus());
-        verify(repository, never()).save(any(SellerApplication.class));
+        verify(repository, never()).save(any(SellerApplicationJpaEntity.class));
         assertTrue(TransactionSynchronizationManager.getSynchronizations().isEmpty());
         verifyNoInteractions(publisher);
     }
@@ -113,7 +113,7 @@ class RejectSellerApplicationFlowTest {
 
         // Then — 신청서 없음 오류가 발생하고 저장과 알림 예약은 실행되지 않는다.
         assertEquals(ErrorCode.APPLICATION_NOT_FOUND, exception.getErrorCode());
-        verify(repository, never()).save(any(SellerApplication.class));
+        verify(repository, never()).save(any(SellerApplicationJpaEntity.class));
         assertTrue(TransactionSynchronizationManager.getSynchronizations().isEmpty());
         verifyNoInteractions(publisher);
     }
@@ -136,8 +136,8 @@ class RejectSellerApplicationFlowTest {
         verifyNoInteractions(publisher);
     }
 
-    private SellerApplication givenApplication(SellerApplicationStatus status) {
-        SellerApplication application = SellerApplication.builder()
+    private SellerApplicationJpaEntity givenApplication(SellerApplicationStatus status) {
+        SellerApplicationJpaEntity application = SellerApplicationJpaEntity.builder()
                 .id(42L)
                 .owner("대표자")
                 .status(status)

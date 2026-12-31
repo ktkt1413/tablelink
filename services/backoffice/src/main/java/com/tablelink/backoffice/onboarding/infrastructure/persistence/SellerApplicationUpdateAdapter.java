@@ -3,7 +3,7 @@ package com.tablelink.backoffice.onboarding.infrastructure.persistence;
 import com.tablelink.backoffice.onboarding.application.command.UpdateSellerApplicationCommand;
 import com.tablelink.backoffice.onboarding.application.port.out.UpdateSellerApplicationPort;
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
-import com.tablelink.backoffice.onboarding.repository.SellerApplicationRepository;
+import com.tablelink.backoffice.onboarding.infrastructure.persistence.repository.SellerApplicationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -12,7 +12,8 @@ import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-public class SellerApplicationUpdateAdapter implements UpdateSellerApplicationPort {
+public class SellerApplicationUpdateAdapter
+        implements UpdateSellerApplicationPort {
 
     private final SellerApplicationRepository repository;
 
@@ -22,15 +23,19 @@ public class SellerApplicationUpdateAdapter implements UpdateSellerApplicationPo
     ) {
         return repository.findByIdAndDeletedAtIsNull(command.id())
                 .map(entity -> {
-                    entity.setRegistrationNumber(command.registrationNumber());
-                    entity.setBusinessName(command.businessName());
-                    entity.setOwner(command.owner());
-                    entity.setAddress(command.address());
-                    entity.setContactNumber(command.contactNumber());
-                    entity.setEmail(command.email());
-                    entity.setUpdatedAt(LocalDateTime.now());
+                    entity.updateBusinessInfo(
+                            command.registrationNumber(),
+                            command.businessName(),
+                            command.owner(),
+                            command.address(),
+                            command.contactNumber(),
+                            command.email(),
+                            LocalDateTime.now()
+                    );
 
-                    return SellerApplicationDetailMapper.toDetail(repository.save(entity));
+                    return SellerApplicationDetailMapper.toDetail(
+                            repository.save(entity)
+                    );
                 });
     }
 }

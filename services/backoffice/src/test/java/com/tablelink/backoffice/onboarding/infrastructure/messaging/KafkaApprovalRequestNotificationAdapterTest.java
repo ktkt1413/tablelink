@@ -2,6 +2,7 @@ package com.tablelink.backoffice.onboarding.infrastructure.messaging;
 
 import com.tablelink.backoffice.kafka.producer.KafkaMessagePublisher;
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
+import com.tablelink.backoffice.onboarding.infrastructure.messaging.kafka.KafkaApprovalRequestNotificationAdapter;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;

@@ -20,9 +20,8 @@ public class CreateSellerApplicationService implements CreateSellerApplicationUs
     @Override
     @Transactional
     public SellerApplicationDetail create(CreateSellerApplicationCommand command) {
-        Long sellerId = command.sellerId() != null
-                ? command.sellerId()
-                : command.userId();
+        Long sellerId = command.access()
+                .forCreation(command.sellerId());
 
         return createSellerApplicationPort.insert(new NewApplication(
                 sellerId,

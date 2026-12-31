@@ -1,7 +1,7 @@
 package com.tablelink.backoffice.onboarding.infrastructure.persistence;
 
 import com.tablelink.backoffice.onboarding.application.port.out.DeleteSellerApplicationPort;
-import com.tablelink.backoffice.onboarding.repository.SellerApplicationRepository;
+import com.tablelink.backoffice.onboarding.infrastructure.persistence.repository.SellerApplicationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

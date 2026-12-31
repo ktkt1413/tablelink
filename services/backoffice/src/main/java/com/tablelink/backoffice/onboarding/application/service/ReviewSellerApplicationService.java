@@ -3,49 +3,57 @@ package com.tablelink.backoffice.onboarding.application.service;
 import com.tablelink.backoffice.common.exception.BusinessException;
 import com.tablelink.backoffice.common.exception.ErrorCode;
 import com.tablelink.backoffice.onboarding.application.port.in.ReviewSellerApplicationUseCase;
+import com.tablelink.backoffice.onboarding.application.port.out.LoadSellerApplicationPort;
 import com.tablelink.backoffice.onboarding.application.port.out.SellerApplicationAiReviewPort;
 import com.tablelink.backoffice.onboarding.application.result.SellerApplicationAiReview;
+import com.tablelink.backoffice.onboarding.application.result.SellerApplicationDetail;
+import com.tablelink.backoffice.onboarding.domain.policy.SellerApplicationReviewPolicy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class ReviewSellerApplicationService implements ReviewSellerApplicationUseCase {
+public class ReviewSellerApplicationService
+        implements ReviewSellerApplicationUseCase {
 
+    private final LoadSellerApplicationPort loadPort;
     private final SellerApplicationAiReviewPort reviewPort;
 
     @Override
-    @Transactional(readOnly = true)
     public SellerApplicationAiReview reviewApplication(Long applicationId) {
-        SellerApplicationAiReview review = reviewPort.reviewActiveApplication(applicationId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.APPLICATION_NOT_FOUND));
 
-        return selectSingleDirection(review);
-    }
+        SellerApplicationDetail application =
+                loadPort.findActiveById(applicationId)
+                        .orElseThrow(() ->
+                                new BusinessException(
+                                        ErrorCode.APPLICATION_NOT_FOUND
+                                )
+                        );
 
-    private SellerApplicationAiReview selectSingleDirection(SellerApplicationAiReview review) {
-        if (hasAnyReason(review.rejectionReasons())) {
-            return new SellerApplicationAiReview(
-                    review.applicationId(), review.summary(), List.of(), review.rejectionReasons()
-            );
-        }
+        SellerApplicationAiReview review =
+                reviewPort.review(application);
 
-        if (hasAnyReason(review.approvalReasons())) {
-            return new SellerApplicationAiReview(
-                    review.applicationId(), review.summary(), review.approvalReasons(), List.of()
-            );
-        }
+        var info = new SellerApplicationReviewPolicy.ApplicationInfo(
+                application.registrationNumber(),
+                application.businessName(),
+                application.owner(),
+                application.address(),
+                application.contactNumber(),
+                application.email()
+        );
+
+        var result = SellerApplicationReviewPolicy.evaluate(
+                info,
+                review.summary(),
+                review.approvalReasons(),
+                review.rejectionReasons()
+        );
 
         return new SellerApplicationAiReview(
-                review.applicationId(), review.summary(), List.of(), List.of()
+                application.id(),
+                result.summary(),
+                result.approvalReasons(),
+                result.rejectionReasons()
         );
-    }
-
-    private boolean hasAnyReason(List<String> reasons) {
-        return reasons != null
-                && reasons.stream().anyMatch(reason -> reason != null && !reason.isBlank());
     }
 }
